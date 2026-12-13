@@ -15,7 +15,7 @@
 <body>
 <div class="bar"><div class="bar-in">
   <a class="home" href="/">YargStudios</a>
-  <nav><a href="/anyitem/" aria-current="page">AnyItem</a><a href="/anyitem/features/">Features</a><a class="opt" href="/privacy/">Privacy</a><a class="opt" href="mailto:hello@yargstudios.com">Contact</a></nav>
+  <nav><div class="dd"><a class="dd-top" href="/anyitem/" aria-current="page">AnyItem</a><button class="dd-btn" type="button" aria-label="AnyItem menu" aria-expanded="false"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-menu" role="menu"><a href="/anyitem/"><b>Overview</b></a><a href="/anyitem/features/"><b>All features</b></a><a href="/anyitem/#pricing"><b>Pricing</b></a><span class="dd-sep">Features</span><a href="/anyitem/features/#organize">Organize</a><a href="/anyitem/features/#add">Add things</a><a href="/anyitem/features/#stock">Automations and reminders</a><a href="/anyitem/features/#shop">Shop</a><a href="/anyitem/features/#money">Money</a><a href="/anyitem/features/#docs">Documents</a><a href="/anyitem/features/#export">Export and share</a><a href="/anyitem/features/#sync">Sync and safety</a><a href="/anyitem/features/#yours">Make it yours</a></div></div><a class="opt" href="/privacy/">Privacy</a><a class="opt" href="mailto:hello@yargstudios.com">Contact</a></nav>
 </div></div>
 
 <main>
@@ -141,11 +141,25 @@
     <h2 style="margin-bottom:16px">Questions</h2>
     <div class="grid two">
       <div class="card"><h3>Do I need an account?</h3><p>No. Open the app and start adding things.</p></div>
-      <div class="card"><h3>What does it cost?</h3><p>The first 30 days are free, with everything included. After that you can rent it or buy it outright.</p></div>
+      <div class="card"><h3>What does it cost?</h3><p>The first 30 days are free, with everything included. After that it's $0.99 a month, $9.99 a year, or $30 to buy it outright. <a href="#pricing">See pricing</a></p></div>
       <div class="card"><h3>Does it need AI?</h3><p>No. Everything works without it. If you add your own key from Claude, ChatGPT or Gemini, it can also read labels and find manuals for you.</p></div>
       <div class="card"><h3>Is there an iPhone version?</h3><p>Not yet. AnyItem is on Mac now, with Android coming to Google Play next.</p></div>
     </div>
   </div></section>
+  <section id="pricing" style="padding-top:0;scroll-margin-top:80px"><div class="wrap">
+    <div class="card" style="padding:clamp(26px,4vw,44px)">
+      <h2 style="margin-bottom:10px">Pricing</h2>
+      <p class="muted" style="margin:0;max-width:38em">Try everything free first. After that, rent it or buy it once. Every plan includes every feature, on up to 3 of your devices, and works offline.</p>
+      <div class="prices">
+        <div class="price"><span class="kind">Free trial</span><div class="amt">$0<small>for 30 days</small></div><p class="or">No card needed</p><p class="what">Every feature, from the moment you open it. If you decide not to keep it, your stuff stays there to look at and export.</p></div>
+        <div class="price"><span class="kind">Rent</span><div class="amt">$0.99<small>a month</small></div><p class="or">or $9.99 a year, two months free</p><p class="what">Pay as you go and stop any time. If you stop, everything you've added stays there to see and export.</p></div>
+        <div class="price pick"><span class="kind">Buy</span><div class="amt">$30<small>one time</small></div><p class="or">Pay once, keep it</p><p class="what">Yours to keep, with no monthly bill, ever.</p></div>
+      </div>
+      <div class="btns" style="margin-top:26px"><a class="btn" href="https://github.com/yargstudios/anyitem-updates/releases/latest">Download for Mac</a><span class="btn soon">Android: coming to Google Play</span></div>
+      <p class="small muted" style="margin:14px 0 0">Prices in US dollars.</p>
+    </div>
+  </div></section>
+
 </main>
 
 <footer><div class="wrap">
@@ -155,5 +169,6 @@
   <a class="end" href="mailto:hello@yargstudios.com">hello@yargstudios.com</a>
   <span class="small" style="flex-basis:100%">Sample photos in the screenshots are from <a href="https://unsplash.com" style="text-decoration:underline">Unsplash</a>, and the coffee cup is by Rachel Michetti.</span>
 </div></footer>
+<script>/* the AnyItem menu: opens on hover (or keyboard focus); on touch screens the arrow opens and closes it */document.querySelectorAll(".dd").forEach(function(d){var b=d.querySelector(".dd-btn");b.addEventListener("click",function(e){e.stopPropagation();var o=d.classList.toggle("open");b.setAttribute("aria-expanded",o)});document.addEventListener("click",function(e){if(!d.contains(e.target)){d.classList.remove("open");b.setAttribute("aria-expanded","false")}});document.addEventListener("keydown",function(e){if(e.key==="Escape"){d.classList.remove("open");b.setAttribute("aria-expanded","false")}})});</script>
 </body>
 </html>
