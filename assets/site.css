@@ -122,3 +122,11 @@ footer .end{margin-left:auto}
 .doc th,.doc td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
 .doc th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);font-weight:700}
 .tablewrap{overflow-x:auto;margin:0 -4px}
+
+/* the theme strip: four small screenshots, two across on narrow screens */
+.themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.themes figure{margin:0}
+.themes .shot{border-radius:16px}
+@supports (corner-shape:squircle){ .themes .shot{border-radius:30px} }
+.themes figcaption{margin-top:10px;font-size:15px;font-weight:650;text-align:center}
+@media (max-width:900px){ .themes{grid-template-columns:repeat(2,minmax(0,1fr))} }
