@@ -192,3 +192,10 @@ footer .end{margin-left:auto}
 .price p.what{margin:0;font-size:15.5px;line-height:1.5;color:var(--ink-soft)}
 .price.pick p.what{color:rgba(255,255,255,.82)}
 @media (max-width:820px){ .prices{grid-template-columns:minmax(0,1fr)} }
+
+/* one pill around both the word and the arrow */
+.dd{border-radius:999px;padding-right:6px}
+.dd .dd-top,.dd .dd-top:hover,.dd .dd-top[aria-current="page"],.dd .dd-btn:hover,.dd .dd-btn:focus-visible{background:none}
+.dd .dd-top{padding-right:2px}
+.dd .dd-btn{margin-left:0}
+.dd:hover,.dd.open,.dd:has(> .dd-top[aria-current="page"]){background:rgba(28,30,36,.07)}
