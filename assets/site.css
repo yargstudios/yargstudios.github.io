@@ -220,3 +220,8 @@ body.home.down{background:#eeeff2}
 .banner.gold{background:linear-gradient(180deg,#d2b17f 0%,#b98f5c 100%)}
 .banner.gold img{width:clamp(60px,15vw,190px);border-radius:22%;filter:drop-shadow(0 10px 26px rgba(70,42,12,.35))}
 .banner.gold h1{color:#fffaf0;text-shadow:0 2px 18px rgba(70,42,12,.25)}
+/* Chrome on a Mac keeps the page's backdrop pinned to the window when it's pulled past the top, so the backdrop gets a band
+   in the banner's color at the top; it's hidden behind the banner, and goes away once the banner scrolls off */
+body.home::after{content:"";position:fixed;left:0;right:0;top:0;height:170px;z-index:-1;pointer-events:none;background:#000}
+body.home.gold::after{background:#d2b17f}
+body.home.down::after{display:none}
