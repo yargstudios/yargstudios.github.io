@@ -225,4 +225,4 @@ body.home.down{background:#eeeff2}
 body.home::after{content:"";position:fixed;left:0;right:0;top:0;height:170px;z-index:-1;pointer-events:none;background:#000}
 body.home.gold::after{background:#d2b17f}
 body.home.down::after{display:none}
-.feat-intro{margin:-6px 0 18px;max-width:62ch;color:var(--ink);font-size:16.5px;line-height:1.55}
+
