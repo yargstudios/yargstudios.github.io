@@ -212,3 +212,6 @@ footer .end{margin-left:auto}
 .banner img{width:clamp(52px,15vw,190px);height:auto;flex:none}
 .banner h1{font-family:'Pearl',ui-rounded,'SF Pro Rounded',system-ui,sans-serif;font-weight:700;color:#e6e4e0;
   font-size:clamp(28px,9.4vw,124px);letter-spacing:.005em;line-height:1;margin:0;white-space:nowrap}
+/* front page: what shows when the page is pulled past the top is black, like the banner */
+body.home{background:#000}
+body.home.down{background:#eeeff2}

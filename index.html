@@ -13,7 +13,9 @@
 <meta property="og:description" content="We make AnyItem, an app for keeping track of the things you own.">
 <meta property="og:image" content="https://yargstudios.com/assets/img/mac-home.webp">
 </head>
-<body>
+<body class="home">
+<script>/* black above the page when it's pulled down past the top, the normal grey when pulled past the bottom */
+(function(){var b=document.body;function f(){b.classList.toggle('down',scrollY>innerHeight/2)}f();addEventListener('scroll',f,{passive:true});addEventListener('resize',f)})();</script>
 <div class="bar"><div class="bar-in">
   <a class="home" href="/"><img src="/assets/img/yargstudios-logo.svg" alt="" width="30" height="30">YargStudios</a>
   <nav><div class="dd"><a class="dd-top" href="/anyitem/">AnyItem</a><button class="dd-btn" type="button" aria-label="AnyItem menu" aria-expanded="false"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-menu" role="menu"><a href="/anyitem/"><b>Overview</b></a><a href="/anyitem/features/"><b>All features</b></a><a href="/anyitem/#pricing"><b>Pricing</b></a><span class="dd-sep">Features</span><a href="/anyitem/features/#organize">Organize</a><a href="/anyitem/features/#add">Add things</a><a href="/anyitem/features/#stock">Automations and reminders</a><a href="/anyitem/features/#shop">Shop</a><a href="/anyitem/features/#money">Money</a><a href="/anyitem/features/#docs">Documents</a><a href="/anyitem/features/#export">Export and share</a><a href="/anyitem/features/#sync">Sync and safety</a><a href="/anyitem/features/#yours">Make it yours</a></div></div><a class="opt" href="/privacy/">Privacy</a><a class="opt" href="mailto:hello@yargstudios.com">Contact</a></nav>
