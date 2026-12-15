@@ -214,4 +214,9 @@ footer .end{margin-left:auto}
   font-size:clamp(28px,9.4vw,124px);letter-spacing:.005em;line-height:1;margin:0;white-space:nowrap}
 /* front page: what shows when the page is pulled past the top is black, like the banner */
 body.home{background:#000}
+body.home.gold{background:#d2b17f}
 body.home.down{background:#eeeff2}
+/* the AnyItem page: the same banner in AnyItem's gold, with the app icon */
+.banner.gold{background:linear-gradient(180deg,#d2b17f 0%,#b98f5c 100%)}
+.banner.gold img{width:clamp(60px,15vw,190px);border-radius:22%;filter:drop-shadow(0 10px 26px rgba(70,42,12,.35))}
+.banner.gold h1{color:#fffaf0;text-shadow:0 2px 18px rgba(70,42,12,.25)}
