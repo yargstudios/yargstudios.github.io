@@ -268,3 +268,12 @@ body.home.down::after{display:none}
 .cut{display:block;width:100%;height:auto;filter:drop-shadow(0 22px 40px rgba(30,34,44,.22)) drop-shadow(0 3px 8px rgba(30,34,44,.10))}
 .md{padding:0}
 @media (max-width:820px){ .split.wide,.split.wide.flip{grid-template-columns:minmax(0,1fr)} }
+
+/* "Your stuff stays yours": the words, and a little scene of where your list lives (and the server it doesn't) */
+.yours{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.yours-art{width:100%;height:auto;max-width:520px;justify-self:end;overflow:visible}
+.ya-float{animation:yaBob 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.ya-d1{animation-delay:-1.5s}.ya-d2{animation-delay:-3s}.ya-d3{animation-delay:-4.5s}
+@keyframes yaBob{50%{translate:0 -6px}}
+@media (prefers-reduced-motion:reduce){ .ya-float{animation:none} }
+@media (max-width:820px){ .yours{grid-template-columns:1fr} .yours-art{justify-self:center;max-width:420px} }
