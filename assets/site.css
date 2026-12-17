@@ -218,9 +218,13 @@ footer .end{margin-left:auto}
 .gold-box h2{color:#2a1d0e}
 .gold-box > .muted,.gold-box .small,.gold-box > p{color:rgba(42,29,14,.78)}
 .gold-box .price{border-color:rgba(255,255,255,.5);box-shadow:0 8px 24px rgba(90,58,20,.16)}
-/* Buy: a deeper gold, black while you point at it */
-.gold-box .price.pick{background:#8f6638;border-color:#8f6638;transition:background .18s ease,border-color .18s ease}
-.gold-box .price.pick:hover{background:var(--ink);border-color:var(--ink)}
+/* the three prices: soft grey; whichever one you point at turns black */
+.gold-box .price,.gold-box .price.pick{background:#efeeeb;border-color:rgba(255,255,255,.55);color:var(--ink);transition:background .16s ease,border-color .16s ease,color .16s ease}
+.gold-box .price .kind,.gold-box .price .amt small,.gold-box .price .or,.gold-box .price p.what{color:var(--ink-soft);transition:color .16s ease}
+.gold-box .price:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+.gold-box .price:hover .kind{color:rgba(255,255,255,.7)}
+.gold-box .price:hover .amt small,.gold-box .price:hover .or{color:rgba(255,255,255,.72)}
+.gold-box .price:hover p.what{color:rgba(255,255,255,.82)}
 .gold-box .btn.soon{background:rgba(255,255,255,.35);border-color:rgba(42,29,14,.3);color:rgba(42,29,14,.75)}
 
 /* one pill around both the word and the arrow */
