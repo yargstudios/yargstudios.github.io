@@ -218,9 +218,9 @@ footer .end{margin-left:auto}
 .gold-box h2{color:#2a1d0e}
 .gold-box > .muted,.gold-box .small,.gold-box > p{color:rgba(42,29,14,.78)}
 .gold-box .price{border-color:rgba(255,255,255,.5);box-shadow:0 8px 24px rgba(90,58,20,.16)}
-/* the three prices: soft grey; whichever one you point at turns black */
-.gold-box .price,.gold-box .price.pick{background:#efeeeb;border-color:rgba(255,255,255,.55);color:var(--ink);transition:background .16s ease,border-color .16s ease,color .16s ease}
-.gold-box .price .kind,.gold-box .price .amt small,.gold-box .price .or,.gold-box .price p.what{color:var(--ink-soft);transition:color .16s ease}
+/* the three prices: a pale gold; whichever one you point at turns black, straight away */
+.gold-box .price,.gold-box .price.pick{background:#f5ead6;border-color:rgba(255,255,255,.55);color:var(--ink);transition:none}
+.gold-box .price .kind,.gold-box .price .amt small,.gold-box .price .or,.gold-box .price p.what{color:var(--ink-soft);transition:none}
 .gold-box .price:hover{background:var(--ink);border-color:var(--ink);color:#fff}
 .gold-box .price:hover .kind{color:rgba(255,255,255,.7)}
 .gold-box .price:hover .amt small,.gold-box .price:hover .or{color:rgba(255,255,255,.72)}
