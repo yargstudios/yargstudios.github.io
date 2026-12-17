@@ -6,7 +6,7 @@
   function close() { open = false; set(); }
   addEventListener('scroll', function () { if (open && !inn.matches(':hover') && !inn.matches(':focus-within')) open = false; set(); }, { passive: true });
   inn.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'mouse') return; clearTimeout(t); open = true; set(); });
-  inn.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'mouse') return; clearTimeout(t); t = setTimeout(function () { if (!inn.matches(':focus-within') || !inn.querySelector('.dd.open')) close(); }, 450); });
+  inn.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'mouse') return; clearTimeout(t); t = setTimeout(function () { if (!inn.matches(':focus-within') || !inn.querySelector('.dd.open')) close(); }, 250); });
   inn.addEventListener('focusin', function () { open = true; set(); });
   inn.addEventListener('focusout', function (e) { if (!inn.contains(e.relatedTarget)) close(); });
   // a touch screen has no pointing: the first tap on the logo opens the bar, the next one goes home
