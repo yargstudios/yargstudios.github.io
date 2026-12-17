@@ -82,6 +82,11 @@ h3{font-size:19px;font-weight:700;letter-spacing:-.01em}
 
 section{padding:clamp(56px,8vw,96px) 0}
 .hero{padding-top:clamp(48px,7vw,88px)}
+/* front page: AnyItem and Say hello sit right on the page */
+.home-ai{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.home-ai a:has(> .shot){display:block}
+.home-hello{border-top:1px solid var(--edge);padding-top:clamp(28px,4vw,44px)}
+@media (max-width:760px){.home-ai{grid-template-columns:1fr}}
 
 /* two columns: words and a picture */
 .split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,64px);align-items:center}
