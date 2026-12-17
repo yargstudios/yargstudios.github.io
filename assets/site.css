@@ -212,6 +212,16 @@ footer .end{margin-left:auto}
 .price p.what{margin:0;font-size:15.5px;line-height:1.5;color:var(--ink-soft)}
 
 @media (max-width:820px){ .prices{grid-template-columns:minmax(0,1fr)} }
+/* pricing: one gold card, the same gold as the AnyItem banner at the top */
+.card.gold-box{background:linear-gradient(180deg,#d2b17f 0%,#b98f5c 100%);border-radius:36px;padding:clamp(26px,4vw,48px);box-shadow:0 18px 50px rgba(110,72,30,.22)}
+@supports (corner-shape:squircle){ .card.gold-box{corner-shape:squircle;border-radius:72px} }
+.gold-box h2{color:#2a1d0e}
+.gold-box > .muted,.gold-box .small,.gold-box > p{color:rgba(42,29,14,.78)}
+.gold-box .price{border-color:rgba(255,255,255,.5);box-shadow:0 8px 24px rgba(90,58,20,.16)}
+/* Buy: a deeper gold, black while you point at it */
+.gold-box .price.pick{background:#8f6638;border-color:#8f6638;transition:background .18s ease,border-color .18s ease}
+.gold-box .price.pick:hover{background:var(--ink);border-color:var(--ink)}
+.gold-box .btn.soon{background:rgba(255,255,255,.35);border-color:rgba(42,29,14,.3);color:rgba(42,29,14,.75)}
 
 /* one pill around both the word and the arrow */
 .dd{border-radius:999px;padding-right:6px}
