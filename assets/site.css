@@ -225,6 +225,9 @@ footer .end{margin-left:auto}
 .gold-box .price:hover .kind{color:rgba(255,255,255,.7)}
 .gold-box .price:hover .amt small,.gold-box .price:hover .or{color:rgba(255,255,255,.72)}
 .gold-box .price:hover p.what{color:rgba(255,255,255,.82)}
+/* the prices themselves: a warm gold, shaded so it stands off the pale card */
+.gold-box .price .amt .n{background:linear-gradient(180deg,#f2c94c 0%,#d9a21f 55%,#b47c0f 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#c9921a;filter:drop-shadow(0 1px 0 rgba(110,70,10,.45)) drop-shadow(0 3px 6px rgba(110,70,10,.22))}
+.gold-box .price:hover .amt .n{filter:drop-shadow(0 2px 10px rgba(242,201,76,.28))}
 .gold-box .btn.soon{background:rgba(255,255,255,.35);border-color:rgba(42,29,14,.3);color:rgba(42,29,14,.75)}
 
 /* one pill around both the word and the arrow */
