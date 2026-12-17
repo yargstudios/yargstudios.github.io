@@ -197,11 +197,14 @@ footer .end{margin-left:auto}
 @media (max-width:560px){ .dd{position:static} .dd-menu{left:0;right:0;min-width:0;top:calc(100% + 8px)} .dd-menu a{white-space:normal} }
 
 /* pricing */
-.prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 40px;margin-top:30px}
-.price{padding:18px 0 0;border-top:1px solid var(--rule);display:flex;flex-direction:column}
-.price.pick{border-top:3px solid var(--ink);padding-top:16px}
+.prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px}
+.price{border-radius:24px;padding:24px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column} /* (the prices keep their cards) */
+@supports (corner-shape:squircle){ .price{corner-shape:squircle;border-radius:44px} }
+.price.pick{background:var(--ink);color:#fff;border-color:var(--ink)}
+.price.pick .amt small,.price.pick .or{color:rgba(255,255,255,.72)}
+.price.pick p.what{color:rgba(255,255,255,.82)}
 .price .kind{font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
-.price.pick .kind{color:var(--ink)}
+.price.pick .kind{color:rgba(255,255,255,.7)}
 .price .amt{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:10px 0 2px}
 .price .amt small{font-size:16px;font-weight:600;letter-spacing:0;color:var(--ink-soft);margin-left:4px}
 
