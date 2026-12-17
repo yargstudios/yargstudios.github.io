@@ -49,10 +49,18 @@ h3{font-size:19px;font-weight:700;letter-spacing:-.01em}
 .small{font-size:14px}
 
 /* the bar along the top: a white pill like AnyItem's smart bar */
-.bar{position:sticky;top:0;z-index:10;padding:14px 0 0}
-.bar-in{display:flex;align-items:center;gap:6px;max-width:1120px;margin:0 auto;padding:7px 7px 7px 18px;border-radius:999px;
+.bar{position:sticky;top:0;z-index:10;padding:14px 0 0;max-width:1120px;margin:0 auto}
+.bar-in{display:flex;align-items:center;gap:6px;box-sizing:border-box;width:100%;white-space:nowrap;padding:7px 7px 7px 18px;border-radius:999px;transition:width .4s cubic-bezier(.2,.8,.2,1),padding .4s cubic-bezier(.2,.8,.2,1);
   background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border:1px solid var(--edge);box-shadow:var(--shadow)}
 .bar .home{font-family:'Pearl',ui-rounded,system-ui,sans-serif;font-weight:700;font-size:19px;text-decoration:none;margin-right:auto;letter-spacing:.01em}
+.bar .home{display:inline-flex;align-items:center;gap:8px}
+.bar .home img{flex:none}
+/* tucked away: just the logo, until you point at it */
+.bar .home span,.bar nav{transition:opacity .25s ease .16s,visibility 0s .16s}
+.bar.mini .bar-in{width:48px;padding:8px;overflow:hidden}
+.bar.mini .home{margin-right:0}
+.bar.mini .home span,.bar.mini nav{opacity:0;visibility:hidden;transition:opacity .12s ease,visibility 0s .12s}
+@media (prefers-reduced-motion:reduce){ .bar-in,.bar .home span,.bar nav{transition:none} }
 .bar nav{display:flex;align-items:center;gap:2px}
 .bar nav a{text-decoration:none;font-size:15px;font-weight:600;padding:8px 13px;border-radius:999px;color:var(--ink)}
 .bar nav a:hover{background:rgba(28,30,36,.06)}
