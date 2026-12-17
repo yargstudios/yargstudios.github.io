@@ -50,17 +50,20 @@ h3{font-size:19px;font-weight:700;letter-spacing:-.01em}
 
 /* the bar along the top: a white pill like AnyItem's smart bar */
 .bar{position:sticky;top:0;z-index:10;padding:12px 14px 0} /* the whole width of the window */
-.bar-in{display:flex;align-items:center;gap:6px;box-sizing:border-box;width:100%;white-space:nowrap;padding:7px 7px 7px 18px;border-radius:999px;transition:width .2s cubic-bezier(.3,.7,.2,1),padding .2s cubic-bezier(.3,.7,.2,1);
-  background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border:1px solid var(--edge);box-shadow:var(--shadow)}
+.bar-in{display:flex;align-items:center;gap:6px;box-sizing:border-box;width:100%;white-space:nowrap;padding:7px 7px 7px 9px;border-radius:999px;
+  /* opening and closing only changes what's clipped (no layout, no blur to redo), so it's instant and smooth */
+  height:50px;clip-path:inset(0 0 -600px 0 round 25px); /* (open: room below for the AnyItem menu) */transition:clip-path .16s cubic-bezier(.25,.8,.25,1);will-change:clip-path;
+  background:rgba(255,255,255,.95);border:1px solid rgba(28,30,36,.08)}
+.bar{filter:drop-shadow(0 6px 16px rgba(30,24,16,.14))} /* (the shadow follows the clipped shape) */
 .bar .home{font-family:'Pearl',ui-rounded,system-ui,sans-serif;font-weight:700;font-size:19px;text-decoration:none;margin-right:auto;letter-spacing:.01em}
 .bar .home{display:inline-flex;align-items:center;gap:8px}
 .bar .home img{flex:none}
 /* tucked away: just the logo, until you point at it */
-.bar .home span,.bar nav{transition:opacity .14s ease .06s,visibility 0s .06s}
-.bar.mini .bar-in{width:48px;padding:8px;overflow:hidden}
-.bar.mini .home{margin-right:0}
-.bar.mini .home span,.bar.mini nav{opacity:0;visibility:hidden;transition:opacity .06s ease,visibility 0s .06s}
+.bar .home span,.bar nav{transition:opacity .1s ease .03s,visibility 0s}
+.bar.mini .bar-in{clip-path:inset(0 calc(100% - 50px) 0 0 round 25px)}
+.bar.mini .home span,.bar.mini nav{opacity:0;visibility:hidden;transition:opacity .05s ease,visibility 0s .05s}
 @media (prefers-reduced-motion:reduce){ .bar-in,.bar .home span,.bar nav{transition:none} }
+.bar{pointer-events:none}.bar-in{pointer-events:auto} /* (the clipped-away part isn't there to point at) */
 .bar nav{display:flex;align-items:center;gap:2px}
 .bar nav a{text-decoration:none;font-size:15px;font-weight:600;padding:8px 13px;border-radius:999px;color:var(--ink)}
 .bar nav a:hover{background:rgba(28,30,36,.06)}
