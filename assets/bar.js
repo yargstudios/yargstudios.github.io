@@ -1,12 +1,21 @@
-/* the top bar stays tucked away as just the logo; point at the logo (or tap it) to open it */
+/* the top bar stays tucked away as just the logo; point at the logo (or tap it) to open it.
+   Once open it stays open while the pointer is anywhere near it (a generous margin round it), so a slip of the mouse doesn't fold it. */
 (function () {
   var bar = document.querySelector('.bar'); if (!bar) return;
-  var inn = bar.querySelector('.bar-in'), home = bar.querySelector('.home'), open = false, t;
+  var inn = bar.querySelector('.bar-in'), home = bar.querySelector('.home'), open = false, t, mx = -1, my = -1, mouse = false;
+  var NEAR = 56; // pixels of slack round the bar (and round the AnyItem menu while it's open)
   function set() { bar.classList.toggle('mini', !open); }
-  function close() { open = false; set(); }
-  addEventListener('scroll', function () { if (open && !inn.matches(':hover') && !inn.matches(':focus-within')) open = false; set(); }, { passive: true });
+  function close() { clearTimeout(t); open = false; set(); }
+  function within(el, x, y, pad) { var r = el.getBoundingClientRect(); return r.width && x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; }
+  function near(x, y) { var m = inn.querySelector('.dd-menu'); return within(inn, x, y, NEAR) || (m && getComputedStyle(m).visibility !== 'hidden' && within(m, x, y, NEAR / 2)); }
   inn.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'mouse') return; clearTimeout(t); open = true; set(); });
-  inn.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'mouse') return; clearTimeout(t); t = setTimeout(function () { if (!inn.matches(':focus-within') || !inn.querySelector('.dd.open')) close(); }, 120); });
+  document.addEventListener('pointermove', function (e) {
+    mouse = e.pointerType === 'mouse'; mx = e.clientX; my = e.clientY;
+    if (!open || !mouse || inn.matches(':focus-within')) return;
+    if (near(mx, my)) clearTimeout(t); else { clearTimeout(t); t = setTimeout(function () { if (!near(mx, my)) close(); }, 90); }
+  }, { passive: true });
+  document.documentElement.addEventListener('mouseleave', function () { if (open && !inn.matches(':focus-within')) close(); });
+  addEventListener('scroll', function () { if (open && !inn.matches(':focus-within') && !(mouse && near(mx, my))) close(); }, { passive: true });
   inn.addEventListener('focusin', function () { open = true; set(); });
   inn.addEventListener('focusout', function (e) { if (!inn.contains(e.relatedTarget)) close(); });
   // a touch screen has no pointing: the first tap on the logo opens the bar, the next one goes home
