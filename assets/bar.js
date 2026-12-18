@@ -25,3 +25,12 @@
   document.addEventListener('click', function (e) { if (open && !inn.contains(e.target)) close(); });
   set();
 })();
+
+/* the little scenes above feature notes act out once as they scroll into view */
+(function () {
+  var s = document.querySelectorAll('.ic'); if (!s.length || !('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { var c = e.target.closest('.card,.feat'); c.classList.add('play'); io.unobserve(e.target); setTimeout(function () { c.classList.remove('play'); }, 2200); } });
+  }, { threshold: 0.9 });
+  s.forEach(function (el) { if (el.closest('.card,.feat')) io.observe(el); });
+})();
