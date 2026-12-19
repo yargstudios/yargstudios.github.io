@@ -136,6 +136,7 @@ body.desk .bar{position:fixed;left:0;right:0;top:0}
 .arr-bar button{all:unset;cursor:pointer;background:#fff;color:#111;font-weight:700;padding:8px 16px;border-radius:999px}
 .marq{position:absolute;z-index:8;border:1px solid rgba(120,170,255,.9);background:rgba(90,150,255,.18);border-radius:3px;pointer-events:none}
 .genie-on .peek{display:none}
+.dicon.wait .dicon-pic{transform:scale(.92);filter:brightness(.8);transition:transform .15s ease,filter .15s ease}
 .gwin{position:fixed;inset:0;z-index:50;pointer-events:none;visibility:hidden;contain:strict;background:#eeeff2}
 .gwin.on{visibility:visible;will-change:clip-path}
 .gwin iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#eeeff2}
@@ -278,14 +279,21 @@ body.desk .bar{position:fixed;left:0;right:0;top:0}
       if(k<1)requestAnimationFrame(step);else done&&done();}
     w.style.clipPath=shape(from,ic);requestAnimationFrame(step);}
   function iconRect(id){var el=desk.querySelector('.dicon[data-id="'+id+'"] .dicon-pic');var r=el.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height}}
-  // warm up the page when the pointer comes near its icon
-  desk.querySelectorAll('.dicon').forEach(function(el){el.addEventListener('pointerenter',function(){if(!still)win(el.getAttribute('href'))})});
+  // get the page ready before it's needed: pointing at an icon loads it quietly in its window, and where the browser can
+  // (Chrome, Edge) also builds the real page in the background, so when the animation ends the switch is instant
+  var canPre=window.HTMLScriptElement&&HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'), pre={};
+  function prerender(url){if(!canPre||pre[url])return;pre[url]=1;var s=document.createElement('script');s.type='speculationrules';
+    s.textContent=JSON.stringify({prerender:[{source:'list',urls:[url]}]});document.head.append(s);}
+  function warm(el){var url=el.getAttribute('href');if(still||!url||url.indexOf('/')!==0)return;win(url);prerender(url);}
+  desk.querySelectorAll('.dicon').forEach(function(el){el.addEventListener('pointerenter',function(){warm(el)});el.addEventListener('pointerdown',function(){warm(el)});});
   // opening
   desk.addEventListener('click',function(e){
     var el=e.target.closest('.dicon');if(!el||e.defaultPrevented||busy||still||e.metaKey||e.ctrlKey||e.shiftKey)return;
     var url=el.getAttribute('href');if(!url||url.indexOf('/')!==0)return;e.preventDefault();busy=true;desk.classList.add('genie-on');
-    var w=win(url);
-    run(w,0,1,400,iconRect(el.dataset.id),function(){location.href=url;});
+    var w=win(url),ic=iconRect(el.dataset.id),started=false;
+    // the page loads first, then the animation plays with nothing left to load; the icon dips while it waits
+    function start(){if(started)return;started=true;el.classList.remove('wait');run(w,0,1,340,ic,function(){location.href=url;});}
+    if(w.ready)start();else{el.classList.add('wait');w.frame.addEventListener('load',function(){requestAnimationFrame(start)});setTimeout(start,900);}
   },false);
   // closing: coming back from one of the pages, it shrinks back into its icon (wherever you left it), scrolled where you left it
   function closeInto(path){
