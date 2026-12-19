@@ -310,11 +310,18 @@ html.back-cover::after{content:"";position:fixed;inset:0;z-index:60;background:#
     // the window covers the screen in the page's colour, but the page itself stays hidden until it's scrolled to where you left it;
     // only then does it show and close (so you never see it jump from the top)
     w.style.clipPath='none';w.style.opacity='1';w.classList.add('on','cover');document.documentElement.classList.remove('back-cover');
-    var go=function(){if(go.done)return;go.done=true;
-      try{w.frame.contentWindow.scrollTo({top:+sessionStorage.getItem('yarg.y:'+path)||0,left:0,behavior:'instant'});}catch(e){}
-      requestAnimationFrame(function(){requestAnimationFrame(function(){w.classList.remove('cover');
-        run(w,1,0,420,ic,function(){w.classList.remove('on');busy=false;rest(false);});});});};
-    if(w.ready)go();else{w.frame.addEventListener('load',function(){setTimeout(go,30)});setTimeout(go,450);}
+    // show the page only once it's confirmed to be where you left it; if it can't get there in time, the window closes without it (never the top)
+    var y=+sessionStorage.getItem('yarg.y:'+path)||0,t0=performance.now(),shown=false;
+    function close(){run(w,1,0,420,ic,function(){w.classList.remove('on','cover');busy=false;rest(false);});}
+    function tick(){
+      var ok=false;
+      try{var cw=w.frame.contentWindow,d=w.frame.contentDocument;
+        if(d&&d.readyState!=='loading'&&d.body&&d.location.pathname===path){var max=Math.max(0,d.documentElement.scrollHeight-cw.innerHeight),want=Math.min(y,max);
+          if(y<=max+2){if(Math.abs(cw.scrollY-want)>2)cw.scrollTo(0,want);else ok=true;}}}catch(e){}
+      if(ok){requestAnimationFrame(function(){w.classList.remove('cover');shown=true;close();});return;}
+      if(performance.now()-t0>1200){close();return;}
+      requestAnimationFrame(tick);}
+    requestAnimationFrame(tick);
     return true;}
   addEventListener('pagehide',function(){for(var k in wins)if(wins[k].classList.contains('on'))wins[k].classList.add('cover');});
   addEventListener('pageshow',function(e){
