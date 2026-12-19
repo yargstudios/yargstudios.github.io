@@ -249,11 +249,15 @@ body.desk .bar{position:fixed;left:0;right:0;top:0}
         x.globalAlpha=1;x.strokeStyle=g;x.lineWidth=1.6;x.lineCap='round';x.beginPath();x.moveTo(shoot.x,shoot.y);x.lineTo(shoot.x-shoot.vx*12,shoot.y-shoot.vy*12);x.stroke();
         shoot.x+=shoot.vx;shoot.y+=shoot.vy;shoot.life-=.012;if(shoot.life<=0||shoot.x<-200||shoot.x>W+200||shoot.y>H+100)shoot=null;}}
     x.globalAlpha=1;}
-  var resting=false;window.yargStars=function(on){resting=on;cancelAnimationFrame(raf);if(!on&&!still&&!document.hidden)raf=requestAnimationFrame(loop)};
-  function loop(t){draw(t);if(!resting)raf=requestAnimationFrame(loop)}
+  // the stars keep their own time, which only moves while they're on screen: away on a page, paused for a window, or in a background tab,
+  // they wait where they were and carry on from there (no jump to catch up)
+  var resting=false,clock=0,lastT=null;
+  window.yargStars=function(on){resting=on;cancelAnimationFrame(raf);lastT=null;if(!on&&!still&&!document.hidden)raf=requestAnimationFrame(loop)};
+  function loop(t){if(lastT!==null)clock+=Math.min(t-lastT,50);lastT=t;draw(clock);if(!resting)raf=requestAnimationFrame(loop)}
+  addEventListener('pagehide',function(){lastT=null});addEventListener('pageshow',function(){lastT=null});
   addEventListener('pointermove',function(e){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
   addEventListener('resize',size);size();
-  if(!still){raf=requestAnimationFrame(loop);document.addEventListener('visibilitychange',function(){cancelAnimationFrame(raf);if(!document.hidden&&!resting)raf=requestAnimationFrame(loop)});}
+  if(!still){raf=requestAnimationFrame(loop);document.addEventListener('visibilitychange',function(){cancelAnimationFrame(raf);lastT=null;if(!document.hidden&&!resting)raf=requestAnimationFrame(loop)});}
 })();
 </script>
 <script>
