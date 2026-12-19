@@ -299,8 +299,11 @@ html.back-cover::after{content:"";position:fixed;inset:0;z-index:60;background:#
     var el=e.target.closest('.dicon');if(!el||e.defaultPrevented||busy||still||e.metaKey||e.ctrlKey||e.shiftKey)return;
     var url=el.getAttribute('href');if(!url||url.indexOf('/')!==0)return;e.preventDefault();busy=true;desk.classList.add('genie-on');
     var w=win(url),ic=iconRect(el.dataset.id),started=false;
+    try{sessionStorage.setItem('yarg.at:'+url,String(Date.now()))}catch(err){}
+    // a page you open starts at the top, so its window does too (it may still be where it was the last time it closed)
+    try{w.frame.contentWindow.scrollTo(0,0)}catch(err){}
     // the page loads first, then the animation plays with nothing left to load; the icon dips while it waits
-    function start(){if(started)return;started=true;el.classList.remove('wait');run(w,0,1,340,ic,function(){location.href=url;});}
+    function start(){if(started)return;started=true;el.classList.remove('wait');try{w.frame.contentWindow.scrollTo(0,0)}catch(err){}run(w,0,1,340,ic,function(){location.href=url;});}
     if(w.ready)start();else{el.classList.add('wait');w.frame.addEventListener('load',function(){requestAnimationFrame(start)});setTimeout(start,900);}
   },false);
   // closing: coming back from one of the pages, it shrinks back into its icon (wherever you left it), scrolled where you left it
@@ -311,7 +314,10 @@ html.back-cover::after{content:"";position:fixed;inset:0;z-index:60;background:#
     // only then does it show and close (so you never see it jump from the top)
     w.style.clipPath='none';w.style.opacity='1';w.classList.add('on','cover');document.documentElement.classList.remove('back-cover');
     // show the page only once it's confirmed to be where you left it; if it can't get there in time, the window closes without it (never the top)
-    var y=+sessionStorage.getItem('yarg.y:'+path)||0,an=null,t0=performance.now();try{an=JSON.parse(sessionStorage.getItem('yarg.a:'+path))}catch(e){}
+    // where you were on the page: only a note made after you opened it counts (an older one is from an earlier visit); none means the top
+    var y=0,an=null,t0=performance.now();
+    try{var rec=JSON.parse(sessionStorage.getItem('yarg.a:'+path)),at=+sessionStorage.getItem('yarg.at:'+path)||0;
+      if(rec&&rec.t&&rec.t>=at){y=rec.y||0;an=rec.a;}}catch(e){}
     // line the page up: put the same bit of content where it was on screen (falls back to the plain scroll distance); true once it's there
     function align(){try{var cw=w.frame.contentWindow,d=w.frame.contentDocument;
       if(!(d&&d.readyState!=='loading'&&d.body&&d.location.pathname===path))return false;
@@ -338,6 +344,6 @@ html.back-cover::after{content:"";position:fixed;inset:0;z-index:60;background:#
   });
 })();
 </script>
-<script src="/assets/bar.js?v=4f4a6402"></script>
+<script src="/assets/bar.js?v=a8f61732"></script>
 </body>
 </html>

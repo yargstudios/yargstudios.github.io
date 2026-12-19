@@ -15,7 +15,7 @@
   if (location.pathname === '/') return;
   // only a page someone actually had open counts: not the quiet copies the desktop loads behind the scenes (in a frame, or built ahead of time)
   var real = window.top === window, shown = false;
-  function seen() { if (!real || document.prerendering) return; shown = true; try { sessionStorage.removeItem('yarg.last'); } catch (e) {} }
+  function seen() { if (!real || document.prerendering) return; shown = true; try { sessionStorage.removeItem('yarg.last'); } catch (e) {} save(); }
   addEventListener('pageshow', seen); document.addEventListener('prerenderingchange', seen);
   // what was on screen, not just how far down: the element a third of the way down the window (as a path from the body) and where it sat
   function anchor() {
@@ -25,7 +25,10 @@
     var t = document.body; path.forEach(function (i) { t = t.children[i]; });
     return { path: path, top: t.getBoundingClientRect().top };
   }
-  addEventListener('pagehide', function () { if (!shown) return; try { sessionStorage.setItem('yarg.a:' + location.pathname, JSON.stringify(anchor())); sessionStorage.setItem('yarg.y:' + location.pathname, String(scrollY)); sessionStorage.setItem('yarg.last', JSON.stringify({ p: location.pathname, t: Date.now() })); } catch (e) {} });
+  // where you are is saved all along (when the page shows, as you scroll, and as you leave), each time with the time, so it's never out of date
+  function save() { if (!shown) return; try { sessionStorage.setItem('yarg.a:' + location.pathname, JSON.stringify({ a: anchor(), y: scrollY, t: Date.now() })); } catch (e) {} }
+  var st; addEventListener('scroll', function () { clearTimeout(st); st = setTimeout(save, 120); }, { passive: true });
+  addEventListener('pagehide', function () { if (!shown) return; save(); try { sessionStorage.setItem('yarg.last', JSON.stringify({ p: location.pathname, t: Date.now() })); } catch (e) {} });
   function fromDesk() { try { var r = new URL(document.referrer); return r.origin === location.origin && r.pathname === '/'; } catch (err) { return false; } }
   var logo = document.querySelector('.bar .home');
   if (logo) logo.addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; if (fromDesk() && history.length > 1) { e.preventDefault(); history.back(); } });
