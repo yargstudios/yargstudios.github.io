@@ -369,3 +369,8 @@ body.home.down::after{display:none}
 
 /* a picture of loose cards (their own shadows, no frame): pulled out by its transparent edge so the cards line up with the column */
 .cards-pic{display:block;width:106.8%;max-width:none;height:auto;margin:-3.4% -3.4% 0}
+
+/* the three promises under the download buttons: plain checked lines, no boxes */
+.promises{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;list-style:none;padding:0;margin:22px 0 0;font-size:15.5px;font-weight:650;color:var(--ink)}
+.promises li{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.promises svg{width:19px;height:19px;flex:none}
