@@ -368,4 +368,4 @@ body.home.down::after{display:none}
 @media (prefers-reduced-motion:reduce){ .ic .a{animation:none!important} .ic{transition:none} }
 
 /* a picture of loose cards (their own shadows, no frame): pulled out by its transparent edge so the cards line up with the column */
-.cards-pic{display:block;width:106.8%;max-width:none;height:auto;margin:-3.4% -3.4% -1.6%}
+.cards-pic{display:block;width:106.8%;max-width:none;height:auto;margin:-3.4% -3.4% 0}
