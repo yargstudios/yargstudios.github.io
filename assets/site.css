@@ -366,3 +366,6 @@ body.home.down::after{display:none}
 @keyframes icStack{40%,60%{translate:0 -6px}75%{translate:0 1px}}
 @keyframes icFan{30%{rotate:-10deg}70%{rotate:10deg}}
 @media (prefers-reduced-motion:reduce){ .ic .a{animation:none!important} .ic{transition:none} }
+
+/* a picture of loose cards (their own shadows, no frame): pulled out by its transparent edge so the cards line up with the column */
+.cards-pic{display:block;width:106.8%;max-width:none;height:auto;margin:-3.4% -3.4% -1.6%}
