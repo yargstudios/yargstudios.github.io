@@ -135,11 +135,10 @@ body.desk .bar{position:fixed;left:0;right:0;top:0}
 .arr-bar{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 18px;border-radius:999px;background:#1e1e22;border:1px solid rgba(255,255,255,.14);color:#eee;font-size:14px;white-space:nowrap}
 .arr-bar button{all:unset;cursor:pointer;background:#fff;color:#111;font-weight:700;padding:8px 16px;border-radius:999px}
 .marq{position:absolute;z-index:8;border:1px solid rgba(120,170,255,.9);background:rgba(90,150,255,.18);border-radius:3px;pointer-events:none}
-#genie{position:fixed;inset:0;z-index:50;pointer-events:none;background:#eeeff2;will-change:clip-path}
-#genie[hidden]{display:none}
 .genie-on .peek{display:none}
-#genie iframe,#genieParked iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#eeeff2}
-#genieParked{position:fixed;left:-200vw;top:0;width:100vw;height:100vh;visibility:hidden;pointer-events:none}
+.gwin{position:fixed;inset:0;z-index:50;pointer-events:none;visibility:hidden;contain:strict;background:#eeeff2}
+.gwin.on{visibility:visible;will-change:clip-path}
+.gwin iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#eeeff2}
 .desk-foot{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));margin:0;font-size:12.5px;color:rgba(255,255,255,.38)}
 .desk-foot a{color:inherit;margin-left:10px}
 .desk-foot a:hover{color:rgba(255,255,255,.7)}
@@ -249,59 +248,60 @@ body.desk .bar{position:fixed;left:0;right:0;top:0}
         x.globalAlpha=1;x.strokeStyle=g;x.lineWidth=1.6;x.lineCap='round';x.beginPath();x.moveTo(shoot.x,shoot.y);x.lineTo(shoot.x-shoot.vx*12,shoot.y-shoot.vy*12);x.stroke();
         shoot.x+=shoot.vx;shoot.y+=shoot.vy;shoot.life-=.012;if(shoot.life<=0||shoot.x<-200||shoot.x>W+200||shoot.y>H+100)shoot=null;}}
     x.globalAlpha=1;}
-  function loop(t){draw(t);raf=requestAnimationFrame(loop)}
+  var resting=false;window.yargStars=function(on){resting=on;cancelAnimationFrame(raf);if(!on&&!still&&!document.hidden)raf=requestAnimationFrame(loop)};
+  function loop(t){draw(t);if(!resting)raf=requestAnimationFrame(loop)}
   addEventListener('pointermove',function(e){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
   addEventListener('resize',size);size();
-  if(!still){raf=requestAnimationFrame(loop);document.addEventListener('visibilitychange',function(){cancelAnimationFrame(raf);if(!document.hidden)raf=requestAnimationFrame(loop)});}
+  if(!still){raf=requestAnimationFrame(loop);document.addEventListener('visibilitychange',function(){cancelAnimationFrame(raf);if(!document.hidden&&!resting)raf=requestAnimationFrame(loop)});}
 })();
 </script>
 <script>
 /* opening and closing pages like Mac windows: the page pours out of its icon (the genie effect) and is sucked back into it on the way back.
-   The page itself is what moves: it's loaded quietly in the background when you point at its icon. */
+   The page itself is what moves: it's loaded quietly, out of sight, when you point at its icon. Each page has its own window that never moves
+   in the page (moving a loaded page makes the browser load it again), and the stars rest while a window opens or closes. */
 (function(){
-  var desk=document.getElementById('desktop'), still=matchMedia('(prefers-reduced-motion:reduce)').matches, frames={}, busy=false;
+  var desk=document.getElementById('desktop'), still=matchMedia('(prefers-reduced-motion:reduce)').matches, wins={}, busy=false;
   var OWNER=function(path){return /^\/anyitem\//.test(path)?'anyitem':/^\/hello\//.test(path)?'mail':/^\/privacy\//.test(path)?'privacy':''};
+  var HREF={anyitem:'/anyitem/',mail:'/hello/',privacy:'/privacy/'};
   function clamp(v){return v<0?0:v>1?1:v} function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2} function lerp(a,b,t){return a+(b-a)*t}
   // the funnel: rows far from the icon arrive and widen first, the rows nearest the icon stay pinched until the end
-  function shape(p,ic){var W=innerWidth,H=innerHeight,below=ic.y+ic.h/2>H/2,N=30,L=[],R=[];
+  function shape(p,ic){var W=innerWidth,H=innerHeight,below=ic.y+ic.h/2>H/2,N=18,L=[],R=[];
     for(var i=0;i<=N;i++){var v=i/N,u=below?v:1-v,ev=ease(clamp((p-u*.32)/.68)),ew=ease(clamp((p*1.2-u*.5)/.7)),
-      y=lerp(ic.y+v*ic.h,v*H,ev),l=lerp(ic.x,0,ew),r=lerp(ic.x+ic.w,W,ew);L.push(l.toFixed(1)+'px '+y.toFixed(1)+'px');R.unshift(r.toFixed(1)+'px '+y.toFixed(1)+'px');}
+      y=lerp(ic.y+v*ic.h,v*H,ev),l=lerp(ic.x,0,ew),r=lerp(ic.x+ic.w,W,ew);L.push((l|0)+'px '+(y|0)+'px');R.unshift(Math.ceil(r)+'px '+(y|0)+'px');}
     return 'polygon('+L.concat(R).join(',')+')';}
-  function win(){var w=document.getElementById('genie');if(!w){w=document.createElement('div');w.id='genie';document.body.append(w);}return w}
-  function frame(url){var f=frames[url];if(f)return f;f=document.createElement('iframe');f.className='genie-page';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.src=url;
-    f.ready=false;f.addEventListener('load',function(){f.ready=true;try{var y=+sessionStorage.getItem('yarg.y:'+new URL(url,location.href).pathname)||0;if(f.wantY)f.contentWindow.scrollTo(0,y);}catch(e){}});
-    var park=document.getElementById('genieParked');if(!park){park=document.createElement('div');park.id='genieParked';document.body.append(park);}park.append(f);frames[url]=f;return f}
-  function run(w,from,to,ms,ic,done){var t0=null;w.hidden=false;
-    function step(t){if(t0===null)t0=t;var k=clamp((t-t0)/ms),p=lerp(from,to,k);w.style.clipPath=shape(p,ic);w.style.opacity=String(clamp(p*4));
+  function win(url){var w=wins[url];if(w)return w;
+    w=document.createElement('div');w.className='gwin';var f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.src=url;
+    w.ready=false;f.addEventListener('load',function(){w.ready=true;});w.append(f);w.frame=f;document.body.append(w);wins[url]=w;return w}
+  function rest(on){if(window.yargStars)window.yargStars(on)}
+  function run(w,from,to,ms,ic,done){var t0=null;rest(true);w.classList.add('on');
+    function step(t){if(t0===null)t0=t;var k=clamp((t-t0)/ms),p=lerp(from,to,k);w.style.clipPath=shape(p,ic);w.style.opacity=p<.25?String(p*4):'1';
       if(k<1)requestAnimationFrame(step);else done&&done();}
-    requestAnimationFrame(step);}
+    w.style.clipPath=shape(from,ic);requestAnimationFrame(step);}
   function iconRect(id){var el=desk.querySelector('.dicon[data-id="'+id+'"] .dicon-pic');var r=el.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height}}
   // warm up the page when the pointer comes near its icon
-  desk.querySelectorAll('.dicon').forEach(function(el){el.addEventListener('pointerenter',function(){frame(el.getAttribute('href'))})});
+  desk.querySelectorAll('.dicon').forEach(function(el){el.addEventListener('pointerenter',function(){if(!still)win(el.getAttribute('href'))})});
   // opening
   desk.addEventListener('click',function(e){
     var el=e.target.closest('.dicon');if(!el||e.defaultPrevented||busy||still||e.metaKey||e.ctrlKey||e.shiftKey)return;
     var url=el.getAttribute('href');if(!url||url.indexOf('/')!==0)return;e.preventDefault();busy=true;desk.classList.add('genie-on');
-    var w=win(),f=frame(url);f.wantY=false;w.innerHTML='';w.append(f);f.classList.add('on');
-    try{sessionStorage.setItem('yarg.opened',el.dataset.id)}catch(err){}
-    run(w,0,1,560,iconRect(el.dataset.id),function(){location.href=url;});
+    var w=win(url);
+    run(w,0,1,400,iconRect(el.dataset.id),function(){location.href=url;});
   },false);
-  // closing: coming back from one of the pages, it shrinks back into its icon (wherever you left it)
+  // closing: coming back from one of the pages, it shrinks back into its icon (wherever you left it), scrolled where you left it
   function closeInto(path){
     var id=OWNER(path);if(!id||still||!desk.querySelector('.dicon[data-id="'+id+'"]'))return false;
-    var w=win(),url=path,f=frames[url]||frame(url);f.wantY=true;w.innerHTML='';w.append(f);f.classList.add('on');
-    w.style.clipPath='none';w.style.opacity='1';w.hidden=false;busy=true;
-    var go=function(){if(go.done)return;go.done=true;try{var y=+sessionStorage.getItem('yarg.y:'+path)||0;f.contentWindow.scrollTo(0,y);}catch(e){}
-      run(w,1,0,500,iconRect(id),function(){w.hidden=true;busy=false;f.classList.remove('on');document.getElementById('genieParked').append(f);});};
-    if(f.ready)go();else{f.addEventListener('load',function(){setTimeout(go,30)});setTimeout(go,450);}
+    var url=HREF[id]&&path.indexOf(HREF[id])===0?path:path,w=win(url),ic=iconRect(id);busy=true;
+    w.style.clipPath='none';w.style.opacity='1';w.classList.add('on');
+    var go=function(){if(go.done)return;go.done=true;try{w.frame.contentWindow.scrollTo(0,+sessionStorage.getItem('yarg.y:'+path)||0);}catch(e){}
+      run(w,1,0,420,ic,function(){w.classList.remove('on');busy=false;rest(false);});};
+    if(w.ready)go();else{w.frame.addEventListener('load',function(){setTimeout(go,30)});setTimeout(go,450);}
     return true;}
   addEventListener('pageshow',function(e){
     desk.classList.remove('genie-on');
-    var w=document.getElementById('genie');
-    // which page you just left (each page notes it as you leave)
+    var open=null;for(var k in wins)if(wins[k].classList.contains('on'))open=wins[k];
     var last=null;try{last=JSON.parse(sessionStorage.getItem('yarg.last'));sessionStorage.removeItem('yarg.last');}catch(err){}
     var from=last&&Date.now()-last.t<8000?last.p:'';
-    if(e.persisted&&w&&!w.hidden){var f=w.querySelector('iframe');busy=false;if(!closeInto(from||(f?new URL(f.src).pathname:'')))w.hidden=true;return;}
+    if(e.persisted&&open){busy=false;var p=from||new URL(open.frame.src).pathname;if(!closeInto(p)){open.classList.remove('on');rest(false);}return;}
     if(from)closeInto(from);
   });
 })();
