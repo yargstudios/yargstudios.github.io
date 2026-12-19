@@ -12,6 +12,8 @@
 <meta property="og:title" content="YargStudios">
 <meta property="og:description" content="We make AnyItem, an app for keeping track of the things you own.">
 <meta property="og:image" content="https://yargstudios.com/assets/img/mac-home.webp">
+<script>/* coming back from one of the pages: the very first frame is the page's colour (the page then closes into its icon), not a flash of the desktop */
+try{var l=JSON.parse(sessionStorage.getItem('yarg.last'));if(l&&Date.now()-l.t<8000&&/^\/(anyitem|hello|privacy)\//.test(l.p)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('back-cover')}catch(e){}</script>
 </head>
 <body class="home desk">
 <div class="bar"><div class="bar-in">
@@ -136,6 +138,7 @@ body.desk .bar{position:fixed;left:0;right:0;top:0}
 .arr-bar button{all:unset;cursor:pointer;background:#fff;color:#111;font-weight:700;padding:8px 16px;border-radius:999px}
 .marq{position:absolute;z-index:8;border:1px solid rgba(120,170,255,.9);background:rgba(90,150,255,.18);border-radius:3px;pointer-events:none}
 .genie-on .peek{display:none}
+html.back-cover::after{content:"";position:fixed;inset:0;z-index:60;background:#eeeff2}
 .dicon.wait .dicon-pic{transform:scale(.92);filter:brightness(.8);transition:transform .15s ease,filter .15s ease}
 .gwin{position:fixed;inset:0;z-index:50;pointer-events:none;visibility:hidden;contain:strict;background:#eeeff2}
 .gwin.on{visibility:visible;will-change:clip-path}
@@ -306,7 +309,7 @@ body.desk .bar{position:fixed;left:0;right:0;top:0}
     var url=HREF[id]&&path.indexOf(HREF[id])===0?path:path,w=win(url),ic=iconRect(id);busy=true;
     // the window covers the screen in the page's colour, but the page itself stays hidden until it's scrolled to where you left it;
     // only then does it show and close (so you never see it jump from the top)
-    w.style.clipPath='none';w.style.opacity='1';w.classList.add('on','cover');
+    w.style.clipPath='none';w.style.opacity='1';w.classList.add('on','cover');document.documentElement.classList.remove('back-cover');
     var go=function(){if(go.done)return;go.done=true;
       try{w.frame.contentWindow.scrollTo({top:+sessionStorage.getItem('yarg.y:'+path)||0,left:0,behavior:'instant'});}catch(e){}
       requestAnimationFrame(function(){requestAnimationFrame(function(){w.classList.remove('cover');
@@ -319,11 +322,11 @@ body.desk .bar{position:fixed;left:0;right:0;top:0}
     var open=null;for(var k in wins)if(wins[k].classList.contains('on'))open=wins[k];
     var last=null;try{last=JSON.parse(sessionStorage.getItem('yarg.last'));sessionStorage.removeItem('yarg.last');}catch(err){}
     var from=last&&Date.now()-last.t<8000?last.p:'';
-    if(e.persisted&&open){busy=false;var p=from||new URL(open.frame.src).pathname;if(!closeInto(p)){open.classList.remove('on');rest(false);}return;}
-    if(from)closeInto(from);
+    if(e.persisted&&open){busy=false;var p=from||new URL(open.frame.src).pathname;if(!closeInto(p)){open.classList.remove('on');rest(false);document.documentElement.classList.remove('back-cover');}return;}
+    if(!(from&&closeInto(from)))document.documentElement.classList.remove('back-cover');
   });
 })();
 </script>
-<script src="/assets/bar.js?v=ca868bdf"></script>
+<script src="/assets/bar.js?v=6b981f2a"></script>
 </body>
 </html>

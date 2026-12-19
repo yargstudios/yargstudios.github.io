@@ -18,10 +18,12 @@
   function seen() { if (!real || document.prerendering) return; shown = true; try { sessionStorage.removeItem('yarg.last'); } catch (e) {} }
   addEventListener('pageshow', seen); document.addEventListener('prerenderingchange', seen);
   addEventListener('pagehide', function () { if (!shown) return; try { sessionStorage.setItem('yarg.y:' + location.pathname, String(scrollY)); sessionStorage.setItem('yarg.last', JSON.stringify({ p: location.pathname, t: Date.now() })); } catch (e) {} });
+  function fromDesk() { try { var r = new URL(document.referrer); return r.origin === location.origin && r.pathname === '/'; } catch (err) { return false; } }
+  var logo = document.querySelector('.bar .home');
+  if (logo) logo.addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; if (fromDesk() && history.length > 1) { e.preventDefault(); history.back(); } });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Backspace' || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input,textarea,select,[contenteditable]')) return;
-    var fromDesk = false; try { fromDesk = new URL(document.referrer).origin === location.origin && new URL(document.referrer).pathname === '/'; } catch (err) {}
     e.preventDefault();
-    if (fromDesk && history.length > 1) history.back(); else location.href = '/';
+    if (fromDesk() && history.length > 1) history.back(); else location.href = '/';
   });
 })();
