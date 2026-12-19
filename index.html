@@ -73,9 +73,10 @@ body.desk .bar{position:fixed;left:0;right:0;top:0}
 .dicon.sel .dicon-name{background:#2f6fde;text-shadow:none}
 .dicon:focus-visible{box-shadow:0 0 0 2px #5ab4ff}
 .dicon.drag{z-index:5;cursor:grabbing}
+.dicon:hover,.dicon.peeking,.dicon:focus-visible{z-index:7} /* the icon showing its preview comes to the front, so the preview is never under another icon */
 .dicon.drag .dicon-pic{transform:scale(1.06)}
 .peek{position:absolute;top:6px;right:calc(100% + 10px);width:min(270px,calc(100vw - 150px));display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px 18px;border-radius:16px;
-  background:rgba(30,30,34,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 50px rgba(0,0,0,.6);
+  background:#1e1e22;border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 50px rgba(0,0,0,.6);
   color:#f2f2f4;text-align:left;font:400 14px/1.45 -apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
   opacity:0;visibility:hidden;transform:translateX(6px);transition:opacity .12s ease,transform .12s ease,visibility 0s .12s;pointer-events:none}
 .dicon.right .peek{right:auto;left:calc(100% + 10px);transform:translateX(-6px)}
