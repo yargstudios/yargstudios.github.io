@@ -103,12 +103,13 @@ body.desk .bar{position:fixed;left:0;right:0;top:0}
 @media (prefers-reduced-motion:reduce){.peek{transition:none!important;transform:none!important}}
 .arr-bar{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 18px;border-radius:999px;background:#1e1e22;border:1px solid rgba(255,255,255,.14);color:#eee;font-size:14px;white-space:nowrap}
 .arr-bar button{all:unset;cursor:pointer;background:#fff;color:#111;font-weight:700;padding:8px 16px;border-radius:999px}
+.marq{position:absolute;z-index:8;border:1px solid rgba(120,170,255,.9);background:rgba(90,150,255,.18);border-radius:3px;pointer-events:none}
 .desk-foot{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));margin:0;font-size:12.5px;color:rgba(255,255,255,.38)}
 .desk-foot a{color:inherit;margin-left:10px}
 .desk-foot a:hover{color:rgba(255,255,255,.7)}
 </style>
 <script>
-/* the desktop: drag the icons anywhere (they stay where you leave them, on this browser); click one to open it.
+/* the desktop: drag the icons anywhere, one at a time or several together (drag a box round them, or ⌘A) (they stay where you leave them, on this browser); click one to open it.
    Pointing at an icon shows what it is; on a touch screen the first tap shows that and the second opens it. */
 (function(){
   var desk=document.getElementById('desktop'), icons=[].slice.call(desk.querySelectorAll('.dicon')), KEY='yarg.desk', saved={};
@@ -131,20 +132,53 @@ body.desk .bar{position:fixed;left:0;right:0;top:0}
   function layout(){icons.forEach(function(el,i){var s=saved[el.dataset.id],h=home(i,el);
     var d=START[el.dataset.id];if(s) place(el,s.fx*W(),s.fy*H()); else if(d) place(el,d.fx*W(),d.fy*H()); else place(el,h[0],h[1]);})}
   function store(){try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}}
-  function select(el){icons.forEach(function(o){o.classList.toggle('sel',o===el)})}
+  // choosing icons, like a Mac: click one; drag a box over several on the empty desktop; ⌘A (Ctrl+A) for all; ⇧ or ⌘ click adds or takes one away.
+  // dragging any chosen icon moves all the chosen ones together.
+  function isSel(el){return el.classList.contains('sel')}
+  function setSel(list){icons.forEach(function(o){o.classList.toggle('sel',list.indexOf(o)>-1)})}
+  function chosen(){return icons.filter(isSel)}
+  function unpeek(){icons.forEach(function(o){o.classList.remove('peeking')})}
   icons.forEach(function(el){
-    var sx,sy,ox,oy,moved=false,id=null,touch=false;
-    el.addEventListener('pointerdown',function(e){if(e.button)return;touch=e.pointerType!=='mouse';id=e.pointerId;moved=false;sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;select(el);el.setPointerCapture(id);});
+    var sx,sy,group=[],moved=false,id=null,touch=false,wasSel=false;
+    el.addEventListener('pointerdown',function(e){if(e.button)return;touch=e.pointerType!=='mouse';id=e.pointerId;moved=false;sx=e.clientX;sy=e.clientY;
+      wasSel=isSel(el);
+      if(e.shiftKey||e.metaKey||e.ctrlKey){el.classList.toggle('sel');if(!isSel(el)){id=null;return;}}
+      else if(!wasSel)setSel([el]);
+      group=chosen().map(function(o){return {el:o,x:o.offsetLeft,y:o.offsetTop}});
+      el.setPointerCapture(id);});
     el.addEventListener('pointermove',function(e){if(e.pointerId!==id)return;var dx=e.clientX-sx,dy=e.clientY-sy;
-      if(!moved&&Math.abs(dx)+Math.abs(dy)<5)return;moved=true;el.classList.add('drag');place(el,ox+dx,oy+dy);});
-    function up(e){if(e.pointerId!==id)return;id=null;el.classList.remove('drag');
-      if(moved){saved[el.dataset.id]={fx:el.offsetLeft/W(),fy:el.offsetTop/H()};if(!arrange)store();}}
+      if(!moved&&Math.abs(dx)+Math.abs(dy)<5)return;
+      if(!moved){moved=true;unpeek();group.forEach(function(g){g.el.classList.add('drag')});}
+      // keep the whole group on the desktop, so they keep their shape at the edges
+      group.forEach(function(g){var p=clamp(g.el,g.x+dx,g.y+dy);dx+=p[0]-(g.x+dx);dy+=p[1]-(g.y+dy);});
+      group.forEach(function(g){place(g.el,g.x+dx,g.y+dy)});});
+    function up(e){if(e.pointerId!==id)return;id=null;
+      group.forEach(function(g){g.el.classList.remove('drag');if(moved)saved[g.el.dataset.id]={fx:g.el.offsetLeft/W(),fy:g.el.offsetTop/H()};});
+      if(moved){if(!arrange)store();}
+      else if(wasSel&&!(e.shiftKey||e.metaKey||e.ctrlKey))setSel([el]);}
     el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
-    el.addEventListener('click',function(e){if(moved){e.preventDefault();moved=false;return;}
+    el.addEventListener('click',function(e){if(moved||e.shiftKey||e.metaKey||e.ctrlKey){e.preventDefault();moved=false;return;}
       if(touch&&!el.classList.contains('peeking')){e.preventDefault();icons.forEach(function(o){o.classList.toggle('peeking',o===el)});}});
     el.addEventListener('dragstart',function(e){e.preventDefault()});
   });
-  desk.addEventListener('pointerdown',function(e){if(!e.target.closest('.dicon')){select(null);icons.forEach(function(o){o.classList.remove('peeking')});}});
+  // the selection box
+  var box=null,bx,by,bid=null,base=[];
+  desk.addEventListener('pointerdown',function(e){
+    if(e.button||e.target.closest('.dicon,.arr-bar,.desk-foot a'))return;
+    unpeek();base=(e.shiftKey||e.metaKey||e.ctrlKey)?chosen():[];setSel(base);
+    var r=desk.getBoundingClientRect();bx=e.clientX-r.left;by=e.clientY-r.top;bid=e.pointerId;
+    box=document.createElement('div');box.className='marq';desk.append(box);desk.setPointerCapture(bid);});
+  desk.addEventListener('pointermove',function(e){if(e.pointerId!==bid||!box)return;
+    var r=desk.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,l=Math.min(x,bx),t=Math.min(y,by),w=Math.abs(x-bx),hh=Math.abs(y-by);
+    box.style.cssText='left:'+l+'px;top:'+t+'px;width:'+w+'px;height:'+hh+'px';
+    setSel(base.concat(icons.filter(function(o){var p=o.querySelector('.dicon-pic'),q=o.querySelector('.dicon-name');
+      function hit(n){var a=n.getBoundingClientRect();return a.left-r.left<l+w&&a.right-r.left>l&&a.top-r.top<t+hh&&a.bottom-r.top>t}
+      return hit(p)||hit(q);})));});
+  function boxEnd(e){if(e.pointerId!==bid)return;bid=null;if(box){box.remove();box=null;}}
+  desk.addEventListener('pointerup',boxEnd);desk.addEventListener('pointercancel',boxEnd);
+  document.addEventListener('keydown',function(e){
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='a'&&!e.target.closest('input,textarea')){e.preventDefault();setSel(icons);}
+    else if(e.key==='Escape'){setSel([]);unpeek();}});
   if(!matchMedia('(hover:hover)').matches)[].forEach.call(desk.querySelectorAll('.peek-go'),function(s){s.textContent=s.textContent.replace('Click','Tap again')});
   layout();addEventListener('resize',layout);
 })();
