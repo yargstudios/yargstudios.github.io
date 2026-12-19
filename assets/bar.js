@@ -34,3 +34,17 @@
   }, { threshold: 0.9 });
   s.forEach(function (el) { if (el.closest('.card,.feat')) io.observe(el); });
 })();
+
+/* the front page is a desktop: each page remembers how far down you were (so closing it back into its icon shows what you saw),
+   and Backspace goes back to the desktop when that's where you came from */
+(function () {
+  if (location.pathname === '/') return;
+  addEventListener('pagehide', function () { try { sessionStorage.setItem('yarg.y:' + location.pathname, String(scrollY)); sessionStorage.setItem('yarg.last', JSON.stringify({ p: location.pathname, t: Date.now() })); } catch (e) {} });
+  addEventListener('pageshow', function () { try { sessionStorage.removeItem('yarg.last'); } catch (e) {} });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Backspace' || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input,textarea,select,[contenteditable]')) return;
+    var fromDesk = false; try { fromDesk = new URL(document.referrer).origin === location.origin && new URL(document.referrer).pathname === '/'; } catch (err) {}
+    e.preventDefault();
+    if (fromDesk && history.length > 1) history.back(); else location.href = '/';
+  });
+})();
