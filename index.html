@@ -91,7 +91,6 @@ body.desk .bar{position:fixed;left:0;right:0;top:0}
   background:#1e1e22;border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 50px rgba(0,0,0,.6);
   color:#f2f2f4;text-align:left;font:400 14px/1.45 -apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
   opacity:0;visibility:hidden;transform:translateX(6px);transition:opacity .12s ease,transform .12s ease,visibility 0s .12s;pointer-events:none}
-.dicon.low .peek{top:auto;bottom:6px} /* an icon in the lower half opens its preview upward, so the bottom of the window never cuts it off */
 .dicon.right .peek{right:auto;left:calc(100% + 10px);transform:translateX(-6px)}
 .peek img{width:44px;height:44px;border-radius:11px;margin-bottom:2px}
 .peek b{font-size:17px;font-weight:700}
@@ -127,7 +126,11 @@ body.desk .bar{position:fixed;left:0;right:0;top:0}
       if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,function(){prompt('Copy this:',t)});else prompt('Copy this:',t);};}
   function W(){return desk.clientWidth} function H(){return desk.clientHeight}
   function clamp(el,x,y){return [Math.max(4,Math.min(W()-el.offsetWidth-4,x)),Math.max(64,Math.min(H()-el.offsetHeight-34,y))]}
-  function place(el,x,y){var p=clamp(el,x,y);el.style.left=p[0]+'px';el.style.top=p[1]+'px';var rl=p[0]-18,rr=W()-p[0]-el.offsetWidth-18;el.classList.toggle('right',rr>rl);el.style.setProperty('--room',Math.max(rl,rr)+'px');el.classList.toggle('low',p[1]+el.offsetHeight/2>H()/2);return p}
+  function place(el,x,y){var p=clamp(el,x,y);el.style.left=p[0]+'px';el.style.top=p[1]+'px';var rl=p[0]-18,rr=W()-p[0]-el.offsetWidth-18;el.classList.toggle('right',rr>rl);el.style.setProperty('--room',Math.max(rl,rr)+'px');fit(el);return p}
+  // the preview measures itself and slides up or down so all of it is on screen, wherever the icon is and however short the window
+  function fit(el){var pk=el.querySelector('.peek');if(!pk)return;var top=el.offsetTop,ph=pk.offsetHeight,want=top+6,lo=12,hi=H()-ph-12;
+    pk.style.top=(Math.max(lo,Math.min(hi,want))-top)+'px';}
+  icons.forEach(function(el){el.addEventListener('pointerenter',function(){fit(el)});el.addEventListener('focus',function(){fit(el)});});
   // where they start: a column down the right side, like a Mac
   function home(i,el){return [W()-el.offsetWidth-24,76+i*118]}
   function layout(){icons.forEach(function(el,i){var s=saved[el.dataset.id],h=home(i,el);
@@ -159,7 +162,7 @@ body.desk .bar{position:fixed;left:0;right:0;top:0}
       else if(wasSel&&!(e.shiftKey||e.metaKey||e.ctrlKey))setSel([el]);}
     el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
     el.addEventListener('click',function(e){if(moved||e.shiftKey||e.metaKey||e.ctrlKey){e.preventDefault();moved=false;return;}
-      if(touch&&!el.classList.contains('peeking')){e.preventDefault();icons.forEach(function(o){o.classList.toggle('peeking',o===el)});}});
+      if(touch&&!el.classList.contains('peeking')){e.preventDefault();fit(el);icons.forEach(function(o){o.classList.toggle('peeking',o===el)});}});
     el.addEventListener('dragstart',function(e){e.preventDefault()});
   });
   // the selection box
