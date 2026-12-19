@@ -27,7 +27,7 @@
   <h1 class="sr">YargStudios</h1>
 
   <a class="dicon" data-id="anyitem" href="/anyitem/">
-    <img class="dicon-pic" src="/assets/img/anyitem-icon.png" alt="" width="88" height="88" draggable="false">
+    <img class="dicon-pic dicon-png" src="/assets/img/anyitem-icon.png" alt="" width="88" height="88" draggable="false">
     <span class="dicon-name">AnyItem</span>
     <span class="peek" role="tooltip">
       <img src="/assets/img/anyitem-icon.png" alt="" width="56" height="56">
@@ -79,6 +79,7 @@ body.desk .bar{position:fixed;left:0;right:0;top:0}
   text-decoration:none;cursor:default;touch-action:none;-webkit-tap-highlight-color:transparent;outline:none}
 .dicon-pic{width:72px;height:72px;display:block;border-radius:17px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55));pointer-events:none}
 .dicon-name{text-align:center;font:600 13px/1.25 -apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;color:#fff;padding:2px 7px;border-radius:5px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.dicon-png{width:81px;height:81px;margin:-5px -4.5px -4px;border-radius:0} /* the AnyItem picture has empty space round it; drawn bigger so it matches the others */
 .dicon:hover .dicon-pic{filter:drop-shadow(0 6px 14px rgba(0,0,0,.55)) brightness(1.06)}
 .dicon.sel{background:rgba(255,255,255,.12)}
 .dicon.sel .dicon-name{background:#2f6fde;text-shadow:none}
@@ -100,6 +101,8 @@ body.desk .bar{position:fixed;left:0;right:0;top:0}
 @media (hover:hover){.dicon:hover:not(.drag) .peek{opacity:1;visibility:visible;transform:none;transition:opacity .12s ease,transform .12s ease,visibility 0s}}
 .dicon.peeking:not(.drag) .peek,.dicon:focus-visible .peek{opacity:1;visibility:visible;transform:none;transition:opacity .12s ease,transform .12s ease,visibility 0s}
 @media (prefers-reduced-motion:reduce){.peek{transition:none!important;transform:none!important}}
+.arr-bar{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 18px;border-radius:999px;background:#1e1e22;border:1px solid rgba(255,255,255,.14);color:#eee;font-size:14px;white-space:nowrap}
+.arr-bar button{all:unset;cursor:pointer;background:#fff;color:#111;font-weight:700;padding:8px 16px;border-radius:999px}
 .desk-foot{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));margin:0;font-size:12.5px;color:rgba(255,255,255,.38)}
 .desk-foot a{color:inherit;margin-left:10px}
 .desk-foot a:hover{color:rgba(255,255,255,.7)}
@@ -109,14 +112,24 @@ body.desk .bar{position:fixed;left:0;right:0;top:0}
    Pointing at an icon shows what it is; on a touch screen the first tap shows that and the second opens it. */
 (function(){
   var desk=document.getElementById('desktop'), icons=[].slice.call(desk.querySelectorAll('.dicon')), KEY='yarg.desk', saved={};
+  var q=location.search;
+  if(/[?&]reset\b/.test(q)){try{localStorage.removeItem(KEY)}catch(e){} history.replaceState(null,'',location.pathname);}
   try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+  // where new visitors see the icons (fractions of the screen); empty means the column down the right side
+  var START={};
+  var arrange=/[?&]arrange\b/.test(q);
+  if(arrange){saved={};var bar=document.createElement('div');bar.className='arr-bar';
+    bar.innerHTML='<span>Drag the icons to where new visitors should see them.</span><button type="button">Copy layout</button>';desk.append(bar);
+    bar.querySelector('button').onclick=function(){var o={};icons.forEach(function(el){o[el.dataset.id]={fx:+(el.offsetLeft/W()).toFixed(4),fy:+(el.offsetTop/H()).toFixed(4)}});
+      var t=JSON.stringify(o),b=this;function done(){b.textContent='Copied. Paste it to Claude.'}
+      if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,function(){prompt('Copy this:',t)});else prompt('Copy this:',t);};}
   function W(){return desk.clientWidth} function H(){return desk.clientHeight}
   function clamp(el,x,y){return [Math.max(4,Math.min(W()-el.offsetWidth-4,x)),Math.max(64,Math.min(H()-el.offsetHeight-34,y))]}
   function place(el,x,y){var p=clamp(el,x,y);el.style.left=p[0]+'px';el.style.top=p[1]+'px';el.classList.toggle('right',p[0]+el.offsetWidth/2<W()/2);return p}
   // where they start: a column down the right side, like a Mac
   function home(i,el){return [W()-el.offsetWidth-24,76+i*118]}
   function layout(){icons.forEach(function(el,i){var s=saved[el.dataset.id],h=home(i,el);
-    if(s) place(el,s.fx*W(),s.fy*H()); else place(el,h[0],h[1]);})}
+    var d=START[el.dataset.id];if(s) place(el,s.fx*W(),s.fy*H()); else if(d) place(el,d.fx*W(),d.fy*H()); else place(el,h[0],h[1]);})}
   function store(){try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}}
   function select(el){icons.forEach(function(o){o.classList.toggle('sel',o===el)})}
   icons.forEach(function(el){
@@ -125,7 +138,7 @@ body.desk .bar{position:fixed;left:0;right:0;top:0}
     el.addEventListener('pointermove',function(e){if(e.pointerId!==id)return;var dx=e.clientX-sx,dy=e.clientY-sy;
       if(!moved&&Math.abs(dx)+Math.abs(dy)<5)return;moved=true;el.classList.add('drag');place(el,ox+dx,oy+dy);});
     function up(e){if(e.pointerId!==id)return;id=null;el.classList.remove('drag');
-      if(moved){saved[el.dataset.id]={fx:el.offsetLeft/W(),fy:el.offsetTop/H()};store();}}
+      if(moved){saved[el.dataset.id]={fx:el.offsetLeft/W(),fy:el.offsetTop/H()};if(!arrange)store();}}
     el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
     el.addEventListener('click',function(e){if(moved){e.preventDefault();moved=false;return;}
       if(touch&&!el.classList.contains('peeking')){e.preventDefault();icons.forEach(function(o){o.classList.toggle('peeking',o===el)});}});
