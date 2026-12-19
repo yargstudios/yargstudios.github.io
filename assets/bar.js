@@ -17,7 +17,15 @@
   var real = window.top === window, shown = false;
   function seen() { if (!real || document.prerendering) return; shown = true; try { sessionStorage.removeItem('yarg.last'); } catch (e) {} }
   addEventListener('pageshow', seen); document.addEventListener('prerenderingchange', seen);
-  addEventListener('pagehide', function () { if (!shown) return; try { sessionStorage.setItem('yarg.y:' + location.pathname, String(scrollY)); sessionStorage.setItem('yarg.last', JSON.stringify({ p: location.pathname, t: Date.now() })); } catch (e) {} });
+  // what was on screen, not just how far down: the element a third of the way down the window (as a path from the body) and where it sat
+  function anchor() {
+    var el = document.elementFromPoint(innerWidth / 2, innerHeight / 3), path = [];
+    while (el && el !== document.body && el.parentElement) { path.unshift([].indexOf.call(el.parentElement.children, el)); el = el.parentElement; }
+    if (el !== document.body) return null;
+    var t = document.body; path.forEach(function (i) { t = t.children[i]; });
+    return { path: path, top: t.getBoundingClientRect().top };
+  }
+  addEventListener('pagehide', function () { if (!shown) return; try { sessionStorage.setItem('yarg.a:' + location.pathname, JSON.stringify(anchor())); sessionStorage.setItem('yarg.y:' + location.pathname, String(scrollY)); sessionStorage.setItem('yarg.last', JSON.stringify({ p: location.pathname, t: Date.now() })); } catch (e) {} });
   function fromDesk() { try { var r = new URL(document.referrer); return r.origin === location.origin && r.pathname === '/'; } catch (err) { return false; } }
   var logo = document.querySelector('.bar .home');
   if (logo) logo.addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; if (fromDesk() && history.length > 1) { e.preventDefault(); history.back(); } });

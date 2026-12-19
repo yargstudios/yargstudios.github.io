@@ -283,7 +283,7 @@ html.back-cover::after{content:"";position:fixed;inset:0;z-index:60;background:#
     w.ready=false;f.addEventListener('load',function(){w.ready=true;});w.append(f);w.frame=f;document.body.append(w);wins[url]=w;return w}
   function rest(on){if(window.yargStars)window.yargStars(on)}
   function run(w,from,to,ms,ic,done){var t0=null;rest(true);w.classList.add('on');
-    function step(t){if(t0===null)t0=t;var k=clamp((t-t0)/ms),p=lerp(from,to,k);w.style.clipPath=shape(p,ic);w.style.opacity=p<.25?String(p*4):'1';
+    function step(t){if(t0===null)t0=t;var k=clamp((t-t0)/ms),p=lerp(from,to,k);if(w.fix)w.fix();w.style.clipPath=shape(p,ic);w.style.opacity=p<.25?String(p*4):'1';
       if(k<1)requestAnimationFrame(step);else done&&done();}
     w.style.clipPath=shape(from,ic);requestAnimationFrame(step);}
   function iconRect(id){var el=desk.querySelector('.dicon[data-id="'+id+'"] .dicon-pic');var r=el.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height}}
@@ -311,14 +311,18 @@ html.back-cover::after{content:"";position:fixed;inset:0;z-index:60;background:#
     // only then does it show and close (so you never see it jump from the top)
     w.style.clipPath='none';w.style.opacity='1';w.classList.add('on','cover');document.documentElement.classList.remove('back-cover');
     // show the page only once it's confirmed to be where you left it; if it can't get there in time, the window closes without it (never the top)
-    var y=+sessionStorage.getItem('yarg.y:'+path)||0,t0=performance.now(),shown=false;
-    function close(){run(w,1,0,420,ic,function(){w.classList.remove('on','cover');busy=false;rest(false);});}
+    var y=+sessionStorage.getItem('yarg.y:'+path)||0,an=null,t0=performance.now();try{an=JSON.parse(sessionStorage.getItem('yarg.a:'+path))}catch(e){}
+    // line the page up: put the same bit of content where it was on screen (falls back to the plain scroll distance); true once it's there
+    function align(){try{var cw=w.frame.contentWindow,d=w.frame.contentDocument;
+      if(!(d&&d.readyState!=='loading'&&d.body&&d.location.pathname===path))return false;
+      var want=y;
+      if(an&&an.path){var t=d.body;for(var i=0;i<an.path.length&&t;i++)t=t.children[an.path[i]];if(t)want=cw.scrollY+t.getBoundingClientRect().top-an.top;}
+      var max=Math.max(0,d.documentElement.scrollHeight-cw.innerHeight);if(want>max+2)return false;want=Math.max(0,Math.min(want,max));
+      if(Math.abs(cw.scrollY-want)>1){cw.scrollTo(0,want);return false;}
+      return !(d.fonts&&d.fonts.status==='loading');}catch(e){return false}}
+    function close(){w.fix=align;run(w,1,0,420,ic,function(){w.fix=null;w.classList.remove('on','cover');busy=false;rest(false);});}
     function tick(){
-      var ok=false;
-      try{var cw=w.frame.contentWindow,d=w.frame.contentDocument;
-        if(d&&d.readyState!=='loading'&&d.body&&d.location.pathname===path){var max=Math.max(0,d.documentElement.scrollHeight-cw.innerHeight),want=Math.min(y,max);
-          if(y<=max+2){if(Math.abs(cw.scrollY-want)>2)cw.scrollTo(0,want);else ok=true;}}}catch(e){}
-      if(ok){requestAnimationFrame(function(){w.classList.remove('cover');shown=true;close();});return;}
+      if(align()){requestAnimationFrame(function(){align();w.classList.remove('cover');close();});return;}
       if(performance.now()-t0>1200){close();return;}
       requestAnimationFrame(tick);}
     requestAnimationFrame(tick);
@@ -334,6 +338,6 @@ html.back-cover::after{content:"";position:fixed;inset:0;z-index:60;background:#
   });
 })();
 </script>
-<script src="/assets/bar.js?v=6b981f2a"></script>
+<script src="/assets/bar.js?v=4f4a6402"></script>
 </body>
 </html>
