@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Say hello</title>
+<meta name="description" content="Send YargStudios a message about AnyItem or anything else.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css?v=d5a94fa0">
+</head>
+<body>
+<div class="bar"><div class="bar-in">
+  <a class="home" href="/"><img src="/assets/img/yargstudios-logo.svg" alt="" width="30" height="30"><span>YargStudios</span></a>
+  <nav><div class="dd"><a class="dd-top" href="/anyitem/">AnyItem</a><button class="dd-btn" type="button" aria-label="AnyItem menu" aria-expanded="false"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-menu" role="menu"><a href="/anyitem/"><b>Overview</b></a><a href="/anyitem/features/"><b>All features</b></a><a href="/anyitem/#pricing"><b>Pricing</b></a><span class="dd-sep">Features</span><a href="/anyitem/features/#organize">Organize</a><a href="/anyitem/features/#add">Add things</a><a href="/anyitem/features/#stock">Automations and reminders</a><a href="/anyitem/features/#shop">Shop</a><a href="/anyitem/features/#money">Money</a><a href="/anyitem/features/#docs">Documents</a><a href="/anyitem/features/#export">Export and share</a><a href="/anyitem/features/#sync">Sync and safety</a><a href="/anyitem/features/#yours">Make it yours</a></div></div><a class="opt" href="/privacy/" aria-current="page">Privacy</a><a class="opt" href="/hello/">Contact</a></nav>
+</div></div>
+
+<main><section style="padding-top:28px"><div class="wrap">
+<article class="card doc hello">
+  <h1 class="pearl">Say hello</h1>
+  <p class="when">Questions, bug reports, ideas for AnyItem, or anything else. A real person reads every message.</p>
+
+  <form id="msgForm" novalidate>
+    <label class="f"><span>Your name</span><input name="name" autocomplete="name" placeholder="Optional"></label>
+    <label class="f"><span>Your email</span><input name="email" type="email" autocomplete="email" required placeholder="So we can write back"></label>
+    <label class="f"><span>Message</span><textarea name="message" rows="7" required placeholder="What's on your mind?"></textarea></label>
+    <input class="hp" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="f-row"><button class="btn" type="submit">Send message</button><span class="f-note" id="msgNote" role="status"></span></div>
+  </form>
+  <div class="sent" id="msgSent" hidden>
+    <h2>Thanks, it's on its way</h2>
+    <p>We'll write back to <b id="sentTo"></b> as soon as we can.</p>
+    <p><a href="/">Back to the desktop</a></p>
+  </div>
+
+  <p class="alt">Rather use your own email? Write to <a href="mailto:hello@yargstudios.com">hello@yargstudios.com</a>.</p>
+</article>
+</div></section></main>
+
+<style>
+.hello form{display:flex;flex-direction:column;gap:18px;margin-top:8px}
+.f{display:flex;flex-direction:column;gap:7px}
+.f span{font-size:14.5px;font-weight:650;color:var(--ink)}
+.f input,.f textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--rule);border-radius:14px;padding:12px 14px;outline:none;transition:border-color .12s ease,box-shadow .12s ease}
+.f textarea{resize:vertical;min-height:150px;line-height:1.5}
+.f input:focus,.f textarea:focus{border-color:#1c1d21;box-shadow:0 0 0 3px rgba(28,30,36,.10)}
+.f.bad input,.f.bad textarea{border-color:var(--out)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.f-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.f-note{font-size:14.5px;color:var(--out)}
+.hello .btn[disabled]{opacity:.6;cursor:default;transform:none}
+.sent h2{margin-top:10px}
+.alt{margin-top:34px;font-size:15px;color:var(--ink-soft)!important}
+</style>
+<script>
+/* the message form. Messages are delivered by Web3Forms (a free form-to-email service) once its access key is filled in below;
+   until then, Send opens the visitor's own email app with everything already written in, so nothing is lost. */
+(function(){
+  var ACCESS_KEY = ''; // from web3forms.com, made for hello@yargstudios.com (it's meant to be public)
+  var f=document.getElementById('msgForm'), note=document.getElementById('msgNote'), btn=f.querySelector('button');
+  function bad(el,on){el.closest('.f').classList.toggle('bad',on)}
+  f.addEventListener('input',function(e){if(e.target.closest('.f'))bad(e.target,false);note.textContent=''});
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var name=f.name.value.trim(), email=f.email.value.trim(), msg=f.message.value.trim(), ok=true;
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){bad(f.email,true);ok=false}
+    if(!msg){bad(f.message,true);ok=false}
+    if(!ok){note.textContent=!msg&&ok?'':'Add your email and a message, then send.';return}
+    if(f.botcheck.value)return;
+    if(!ACCESS_KEY){
+      location.href='mailto:hello@yargstudios.com?subject='+encodeURIComponent('Hello from '+(name||email))+'&body='+encodeURIComponent(msg+'\n\n'+(name?name+'\n':'')+email);
+      return;
+    }
+    btn.disabled=true;btn.textContent='Sending...';
+    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+      body:JSON.stringify({access_key:ACCESS_KEY,subject:'AnyItem website: message from '+(name||email),from_name:name||'Website visitor',name:name,email:email,replyto:email,message:msg})})
+      .then(function(r){return r.json()}).then(function(j){
+        if(!j.success)throw 0;
+        document.getElementById('sentTo').textContent=email;f.hidden=true;document.getElementById('msgSent').hidden=false;
+      }).catch(function(){
+        btn.disabled=false;btn.textContent='Send message';
+        note.innerHTML='That didn\u2019t go through. Try again, or <a href="mailto:hello@yargstudios.com">email us</a>.';
+      });
+  });
+})();
+</script>
+
+<footer><div class="wrap">
+  <span>© 2026 YargStudios LLC</span>
+  <a href="/">YargStudios</a>
+  <a href="/anyitem/">AnyItem</a>
+  <a class="end" href="mailto:hello@yargstudios.com">hello@yargstudios.com</a>
+</div></footer>
+<script>/* the AnyItem menu: opens on hover (or keyboard focus); on touch screens the arrow opens and closes it */document.querySelectorAll(".dd").forEach(function(d){var b=d.querySelector(".dd-btn");b.addEventListener("click",function(e){e.stopPropagation();var o=d.classList.toggle("open");b.setAttribute("aria-expanded",o)});document.addEventListener("click",function(e){if(!d.contains(e.target)){d.classList.remove("open");b.setAttribute("aria-expanded","false")}});document.addEventListener("keydown",function(e){if(e.key==="Escape"){d.classList.remove("open");b.setAttribute("aria-expanded","false")}})});</script>
+<script src="/assets/bar.js?v=09cb29c9"></script>
+</body>
+</html>
