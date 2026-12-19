@@ -140,6 +140,7 @@ body.desk .bar{position:fixed;left:0;right:0;top:0}
 .gwin{position:fixed;inset:0;z-index:50;pointer-events:none;visibility:hidden;contain:strict;background:#eeeff2}
 .gwin.on{visibility:visible;will-change:clip-path}
 .gwin iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#eeeff2}
+.gwin.cover iframe{opacity:0}
 .desk-foot{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));margin:0;font-size:12.5px;color:rgba(255,255,255,.38)}
 .desk-foot a{color:inherit;margin-left:10px}
 .desk-foot a:hover{color:rgba(255,255,255,.7)}
@@ -303,11 +304,16 @@ body.desk .bar{position:fixed;left:0;right:0;top:0}
   function closeInto(path){
     var id=OWNER(path);if(!id||still||!desk.querySelector('.dicon[data-id="'+id+'"]'))return false;
     var url=HREF[id]&&path.indexOf(HREF[id])===0?path:path,w=win(url),ic=iconRect(id);busy=true;
-    w.style.clipPath='none';w.style.opacity='1';w.classList.add('on');
-    var go=function(){if(go.done)return;go.done=true;try{w.frame.contentWindow.scrollTo(0,+sessionStorage.getItem('yarg.y:'+path)||0);}catch(e){}
-      run(w,1,0,420,ic,function(){w.classList.remove('on');busy=false;rest(false);});};
+    // the window covers the screen in the page's colour, but the page itself stays hidden until it's scrolled to where you left it;
+    // only then does it show and close (so you never see it jump from the top)
+    w.style.clipPath='none';w.style.opacity='1';w.classList.add('on','cover');
+    var go=function(){if(go.done)return;go.done=true;
+      try{w.frame.contentWindow.scrollTo({top:+sessionStorage.getItem('yarg.y:'+path)||0,left:0,behavior:'instant'});}catch(e){}
+      requestAnimationFrame(function(){requestAnimationFrame(function(){w.classList.remove('cover');
+        run(w,1,0,420,ic,function(){w.classList.remove('on');busy=false;rest(false);});});});};
     if(w.ready)go();else{w.frame.addEventListener('load',function(){setTimeout(go,30)});setTimeout(go,450);}
     return true;}
+  addEventListener('pagehide',function(){for(var k in wins)if(wins[k].classList.contains('on'))wins[k].classList.add('cover');});
   addEventListener('pageshow',function(e){
     desk.classList.remove('genie-on');
     var open=null;for(var k in wins)if(wins[k].classList.contains('on'))open=wins[k];
