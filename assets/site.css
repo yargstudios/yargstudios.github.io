@@ -374,3 +374,13 @@ body.home.down::after{display:none}
 .promises{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;list-style:none;padding:0;margin:22px 0 0;font-size:15.5px;font-weight:650;color:var(--ink)}
 .promises li{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .promises svg{width:19px;height:19px;flex:none}
+
+/* the top bar is now just the logo in the corner: no pill round it, nothing that opens out; it takes you home */
+.bar{filter:none}
+.bar-in{display:inline-flex;width:auto;height:auto;padding:6px 0 0 6px;background:none;border:0;clip-path:none;transition:none;will-change:auto}
+.bar .home{gap:0}
+.bar .home span,.bar nav{display:none !important}
+.bar .home img{width:40px;height:40px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.28)) drop-shadow(0 8px 18px rgba(0,0,0,.22));transition:transform .15s ease}
+.bar .home:hover img{transform:scale(1.06)}
+.bar .home:active img{transform:scale(.96)}
+.bar .home:focus-visible{outline:2px solid #5ab4ff;outline-offset:4px;border-radius:6px}
