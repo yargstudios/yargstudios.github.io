@@ -157,7 +157,7 @@ html.back-cover::after{content:"";position:fixed;inset:0;z-index:60;background:#
   if(/[?&]reset\b/.test(q)){try{localStorage.removeItem(KEY)}catch(e){} history.replaceState(null,'',location.pathname);}
   try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
   // where new visitors see the icons (fractions of the screen); empty means the column down the right side
-  var START={};
+  var START={anyitem:{fx:.3708,fy:.1762},mail:{fx:.5285,fy:.0993},privacy:{fx:.6687,fy:.1804}};
   var arrange=/[?&]arrange\b/.test(q);
   if(arrange){saved={};var bar=document.createElement('div');bar.className='arr-bar';
     bar.innerHTML='<span>Drag the icons to where new visitors should see them.</span><button type="button">Copy layout</button>';desk.append(bar);
@@ -174,7 +174,16 @@ html.back-cover::after{content:"";position:fixed;inset:0;z-index:60;background:#
   // where they start: a column down the right side, like a Mac
   function home(i,el){return [W()-el.offsetWidth-24,76+i*118]}
   function layout(){icons.forEach(function(el,i){var s=saved[el.dataset.id],h=home(i,el);
-    var d=START[el.dataset.id];if(s) place(el,s.fx*W(),s.fy*H()); else if(d) place(el,d.fx*W(),d.fy*H()); else place(el,h[0],h[1]);})}
+    var d=startAt(el);if(s) place(el,s.fx*W(),s.fy*H()); else if(d) place(el,d[0],d[1]); else place(el,h[0],h[1]);})}
+  // the arranged spots, as parts of the window. On a narrow screen (a phone) they'd overlap: the same shape is kept,
+  // centered, and squeezed only until the icons nearly touch
+  function startAt(el){var d=START[el.dataset.id];if(!d)return null;
+    var ids=Object.keys(START).sort(function(a,b){return START[a].fx-START[b].fx}),iw=el.offsetWidth+10,gap=Infinity;
+    for(var i=1;i<ids.length;i++)gap=Math.min(gap,(START[ids[i]].fx-START[ids[i-1]].fx)*W());
+    if(gap>=iw)return [d.fx*W(),d.fy*H()];
+    var D=1280,k=iw/(gap/W()*D),
+      span=(START[ids[ids.length-1]].fx-START[ids[0]].fx)*D*k+el.offsetWidth,left=(W()-span)/2;
+    return [left+(d.fx-START[ids[0]].fx)*D*k,d.fy*H()];}
   function store(){try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}}
   // choosing icons, like a Mac: click one; drag a box over several on the empty desktop; ⌘A (Ctrl+A) for all; ⇧ or ⌘ click adds or takes one away.
   // dragging any chosen icon moves all the chosen ones together.
