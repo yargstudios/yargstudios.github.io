@@ -38,3 +38,34 @@
     if (fromDesk() && history.length > 1) history.back(); else location.href = '/';
   });
 })();
+
+/* light and dark: the sun/moon button in the top right corner. What you pick is kept (on this browser) for every page;
+   until you pick, the site follows the device's own light or dark setting. The front page swaps its night sky for a day sky. */
+(function () {
+  var root = document.documentElement, KEY = 'yarg.theme', dev = matchMedia('(prefers-color-scheme: dark)');
+  function picked() { try { var t = localStorage.getItem(KEY); return t === 'light' || t === 'dark' ? t : null; } catch (e) { return null; } }
+  function want() { return picked() || (dev.matches ? 'dark' : 'light'); }
+  function label() { if (btn) btn.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'); }
+  function apply(t, smooth) {
+    if (root.dataset.theme === t) return;
+    var go = function () { root.dataset.theme = t; label(); dispatchEvent(new CustomEvent('yargtheme', { detail: t })); };
+    // pages fade from one to the other (the front page fades its skies itself)
+    if (smooth && document.startViewTransition && !document.body.classList.contains('desk') && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(go); else go();
+  }
+  var btn = null, bar = document.querySelector('.bar');
+  if (bar) {
+    btn = document.createElement('button'); btn.type = 'button'; btn.className = 'theme-btn';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="themeCut"><rect x="-6" y="-6" width="36" height="36" fill="#fff"/><circle class="moon-cut" cx="17" cy="7" r="6" fill="#000"/></mask></defs>' +
+      '<circle class="sun-core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#themeCut)"/>' +
+      '<g class="sun-rays" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.6v2.2M12 20.2v2.2M1.6 12h2.2M20.2 12h2.2M4.65 4.65l1.55 1.55M17.8 17.8l1.55 1.55M4.65 19.35l1.55-1.55M17.8 6.2l1.55-1.55"/></g></svg>';
+    btn.addEventListener('click', function () { var t = root.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem(KEY, t); } catch (e) {} apply(t, true); });
+    btn.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); // (not the start of a selection box on the front page)
+    bar.append(btn);
+  }
+  apply(want(), false); label();
+  // the device switches between light and dark (at sunset, say): followed, unless you've picked one yourself
+  dev.addEventListener && dev.addEventListener('change', function () { if (!picked()) apply(want(), true); });
+  // picked in another tab, or on the front page while this page waits in its window there: follow along
+  addEventListener('storage', function (e) { if (e.key === KEY) apply(want(), false); });
+  addEventListener('pageshow', function () { apply(want(), false); });
+})();

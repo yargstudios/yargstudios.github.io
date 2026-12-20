@@ -8,7 +8,8 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/site.css?v=27e3e718">
+<script>/* light or dark from the very first frame (the sun/moon button's choice, or the device's setting) */try{var t=localStorage.getItem("yarg.theme");document.documentElement.dataset.theme=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
+<link rel="stylesheet" href="/assets/site.css?v=dba6ce36">
 </head>
 <body>
 <svg class="ic-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="ic-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2c48f"/><stop offset="1" stop-color="#b98f5c"/></linearGradient><linearGradient id="ic-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9ab6e"/><stop offset="1" stop-color="#b88446"/></linearGradient></defs></svg>
@@ -162,6 +163,6 @@
   <a class="end" href="mailto:hello@yargstudios.com">hello@yargstudios.com</a>
 </div></footer>
 <script>/* the AnyItem menu: opens on hover (or keyboard focus); on touch screens the arrow opens and closes it */document.querySelectorAll(".dd").forEach(function(d){var b=d.querySelector(".dd-btn");b.addEventListener("click",function(e){e.stopPropagation();var o=d.classList.toggle("open");b.setAttribute("aria-expanded",o)});document.addEventListener("click",function(e){if(!d.contains(e.target)){d.classList.remove("open");b.setAttribute("aria-expanded","false")}});document.addEventListener("keydown",function(e){if(e.key==="Escape"){d.classList.remove("open");b.setAttribute("aria-expanded","false")}})});</script>
-<script src="/assets/bar.js?v=a8f61732"></script>
+<script src="/assets/bar.js?v=f315469b"></script>
 </body>
 </html>

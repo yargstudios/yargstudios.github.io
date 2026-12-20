@@ -8,7 +8,8 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/site.css?v=27e3e718">
+<script>/* light or dark from the very first frame (the sun/moon button's choice, or the device's setting) */try{var t=localStorage.getItem("yarg.theme");document.documentElement.dataset.theme=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
+<link rel="stylesheet" href="/assets/site.css?v=dba6ce36">
 </head>
 <body class="dl-page">
 <svg class="ic-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="ic-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2c48f"/><stop offset="1" stop-color="#b98f5c"/></linearGradient><linearGradient id="ic-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9ab6e"/><stop offset="1" stop-color="#b88446"/></linearGradient></defs></svg>
@@ -87,26 +88,26 @@
 .dl h2{font-size:23px;margin:44px 0 14px}
 .dl-picks{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width:640px){.dl-picks{grid-template-columns:1fr}}
-.dl-pick{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:24px 24px 20px;border-radius:24px;background:#fff;border:1px solid var(--line);
+.dl-pick{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:24px 24px 20px;border-radius:24px;background:var(--raised);border:1px solid var(--line);
   box-shadow:var(--shadow);text-decoration:none;color:var(--ink);transition:transform .12s ease,box-shadow .12s ease}
 .dl-pick:hover{transform:translateY(-2px);box-shadow:0 18px 40px rgba(30,34,44,.14),0 2px 6px rgba(30,34,44,.05)}
 .dl-pick b{font-size:21px}
 .dl-what{color:var(--ink-soft);font-size:15.5px;line-height:1.45;flex:1}
 .dl-pick .btn{margin-top:8px;height:46px}
-.dl-pick:not(.mine) .btn{background:#fff;color:var(--ink);border:1px solid var(--rule);box-shadow:none}
+.dl-pick:not(.mine) .btn{background:var(--raised);color:var(--ink);border:1px solid var(--rule);box-shadow:none}
 .dl-size{font-size:13px;color:var(--ink-soft)}
 .dl-yours{display:none;position:absolute;top:18px;right:18px;font-size:12px;font-weight:700;color:#fff;background:var(--ok);padding:3px 10px;border-radius:999px}
-.dl-pick.mine{border-color:rgba(28,30,36,.28)}
+.dl-pick.mine{border-color:var(--dash)}
 .dl-pick.mine .dl-yours{display:block}
 .dl-help{font-size:15px;color:var(--ink-soft);margin:16px 0 0}
 .dl-steps{counter-reset:s;list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:14px}
-.dl-steps li{counter-increment:s;position:relative;padding:18px 20px 18px 66px;background:#fff;border:1px solid var(--line);border-radius:20px;color:#34363c;line-height:1.5}
-.dl-steps li::before{content:counter(s);position:absolute;left:20px;top:17px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+.dl-steps li{counter-increment:s;position:relative;padding:18px 20px 18px 66px;background:var(--raised);border:1px solid var(--line);border-radius:20px;color:var(--ink-body);line-height:1.5}
+.dl-steps li::before{content:counter(s);position:absolute;left:20px;top:17px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;font-weight:700;font-size:15px}
 .dl-steps b{color:var(--ink)}
-.dl p{color:#34363c}
-.dl-new,.dl-need{padding-left:1.2em;margin:0;color:#34363c}
+.dl p{color:var(--ink-body)}
+.dl-new,.dl-need{padding-left:1.2em;margin:0;color:var(--ink-body)}
 .dl-new li,.dl-need li{margin:0 0 .45em}
-.dl-android{margin-top:44px;padding:18px 22px;border-radius:20px;background:rgba(255,255,255,.6);border:1px dashed rgba(28,30,36,.22);color:var(--ink-soft)}
+.dl-android{margin-top:44px;padding:18px 22px;border-radius:20px;background:var(--soft-bg);border:1px dashed var(--dash);color:var(--ink-soft)}
 .dl-android b{color:var(--ink)}
 .dl-all{margin:22px 0 0;font-size:14.5px}
 .dl-all a{color:var(--ink-soft)}
@@ -150,6 +151,6 @@
   <a class="end" href="mailto:hello@yargstudios.com">hello@yargstudios.com</a>
 </div></footer>
 <script>/* the AnyItem menu: opens on hover (or keyboard focus); on touch screens the arrow opens and closes it */document.querySelectorAll(".dd").forEach(function(d){var b=d.querySelector(".dd-btn");b.addEventListener("click",function(e){e.stopPropagation();var o=d.classList.toggle("open");b.setAttribute("aria-expanded",o)});document.addEventListener("click",function(e){if(!d.contains(e.target)){d.classList.remove("open");b.setAttribute("aria-expanded","false")}});document.addEventListener("keydown",function(e){if(e.key==="Escape"){d.classList.remove("open");b.setAttribute("aria-expanded","false")}})});</script>
-<script src="/assets/bar.js?v=a8f61732"></script>
+<script src="/assets/bar.js?v=f315469b"></script>
 </body>
 </html>
