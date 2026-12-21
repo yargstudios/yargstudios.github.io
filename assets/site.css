@@ -435,8 +435,11 @@ html:not([data-theme="dark"]) .theme-btn .moon-cut{transform:translate(9px,-9px)
 html[data-theme="dark"] :is(.ic,.yours-art) [fill="#1c1e24"]{fill:#3d4049}
 html[data-theme="dark"] :is(.ic,.yours-art) [stroke="#1c1e24"]{stroke:#c9ccd3}
 
-/* the Message us and Privacy Policy pages: the page's own desktop icon beside its title */
-.doc-title{display:flex;align-items:center;gap:clamp(12px,2.2vw,20px);margin-bottom:10px}
+/* the Say hello and Privacy Policy pages: a little drawing after the title, in the same style as the feature drawings
+   (it acts out once when the page opens, and again while you point at it) */
+.doc-title{display:flex;align-items:center;gap:clamp(10px,2vw,18px);margin-bottom:10px}
 .doc-title h1{margin-bottom:0 !important}
-.title-ic{width:clamp(50px,7.4vw,72px);height:auto;flex:none;filter:drop-shadow(0 8px 16px rgba(20,40,80,.2))}
-html[data-theme="dark"] .title-ic{filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
+.doc-title .ic{width:clamp(84px,12vw,126px);height:auto;margin:0 0 0 -4px;flex:none}
+.doc-title .ic .a{animation:var(--an);animation-delay:.3s}
+.doc-title:hover .ic .a{animation:var(--an);animation-iteration-count:infinite}
+@media (max-width:560px){ .doc-title h1{font-size:clamp(30px,9vw,38px);white-space:nowrap} .doc-title .ic{width:clamp(56px,16vw,68px)} }
