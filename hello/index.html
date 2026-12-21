@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Say hello</title>
-<meta name="description" content="Send YargStudios a message about AnyItem or anything else.">
+<meta name="description" content="Send YargStudios a message about our apps or anything else.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
@@ -20,7 +20,7 @@
 <main><section style="padding-top:28px"><div class="wrap">
 <article class="card doc hello">
   <h1 class="pearl">Say hello</h1>
-  <p class="when">Questions, bug reports, ideas for AnyItem, or anything else. A real person reads every message.</p>
+  <p class="when">Questions, bug reports, ideas for our apps, or anything else. A real person reads every message.</p>
 
   <form id="msgForm" novalidate>
     <label class="f"><span>Your name</span><input name="name" autocomplete="name" placeholder="Optional"></label>
@@ -75,7 +75,7 @@
     }
     btn.disabled=true;btn.textContent='Sending...';
     fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
-      body:JSON.stringify({access_key:ACCESS_KEY,subject:'AnyItem website: message from '+(name||email),from_name:name||'Website visitor',name:name,email:email,replyto:email,message:msg})})
+      body:JSON.stringify({access_key:ACCESS_KEY,subject:'YargStudios website: message from '+(name||email),from_name:name||'Website visitor',name:name,email:email,replyto:email,message:msg})})
       .then(function(r){return r.json()}).then(function(j){
         if(!j.success)throw 0;
         document.getElementById('sentTo').textContent=email;f.hidden=true;document.getElementById('msgSent').hidden=false;
