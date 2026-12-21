@@ -434,3 +434,9 @@ html:not([data-theme="dark"]) .theme-btn .moon-cut{transform:translate(9px,-9px)
 /* the little drawings in dark mode: their near-black gadgets turn a dark grey that stands off the page, and their ink lines turn light */
 html[data-theme="dark"] :is(.ic,.yours-art) [fill="#1c1e24"]{fill:#3d4049}
 html[data-theme="dark"] :is(.ic,.yours-art) [stroke="#1c1e24"]{stroke:#c9ccd3}
+
+/* the Message us and Privacy Policy pages: the page's own desktop icon beside its title */
+.doc-title{display:flex;align-items:center;gap:clamp(12px,2.2vw,20px);margin-bottom:10px}
+.doc-title h1{margin-bottom:0 !important}
+.title-ic{width:clamp(50px,7.4vw,72px);height:auto;flex:none;filter:drop-shadow(0 8px 16px rgba(20,40,80,.2))}
+html[data-theme="dark"] .title-ic{filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
