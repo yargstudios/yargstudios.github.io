@@ -32,7 +32,7 @@
   <div class="sent" id="msgSent" hidden>
     <h2>Thanks, it's on its way</h2>
     <p>We'll write back to <b id="sentTo"></b> as soon as we can.</p>
-    <p><a href="/">Back to the desktop</a></p>
+    <p><a href="#" id="msgAgain">Send another</a> or <a href="/">go back to the desktop</a></p>
   </div>
 
   <p class="alt">Rather use your own email? Write to <a href="mailto:hello@yargstudios.com">hello@yargstudios.com</a>.</p>
@@ -51,6 +51,9 @@
 .f-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .f-note{font-size:14.5px;color:var(--out)}
 .hello .btn[disabled]{opacity:.6;cursor:default;transform:none}
+.hello .btn.done{opacity:1;background:#2f8f4e;color:#fff;gap:8px} /* sent: stays on screen, green, with a check */
+.hello .btn.done svg{width:18px;height:18px}
+.hello form.locked .f input,.hello form.locked .f textarea{opacity:.7}
 .sent h2{margin-top:10px}
 .alt{margin-top:34px;font-size:15px;color:var(--ink-soft)!important}
 </style>
@@ -78,11 +81,19 @@
       body:JSON.stringify({access_key:ACCESS_KEY,subject:'YargStudios website: message from '+(name||email),from_name:name||'Website visitor',name:name,email:email,replyto:email,message:msg})})
       .then(function(r){return r.json()}).then(function(j){
         if(!j.success)throw 0;
-        document.getElementById('sentTo').textContent=email;f.hidden=true;document.getElementById('msgSent').hidden=false;
+        // sent: the button says so (and the message stays to look at, locked so it isn't sent twice); the thanks shows below
+        btn.classList.add('done');btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Sent';
+        f.classList.add('locked');[f.name,f.email,f.message].forEach(function(el){el.readOnly=true});
+        document.getElementById('sentTo').textContent=email;document.getElementById('msgSent').hidden=false;
       }).catch(function(){
         btn.disabled=false;btn.textContent='Send message';
         note.innerHTML='That didn\u2019t go through. Try again, or <a href="mailto:hello@yargstudios.com">email us</a>.';
       });
+  });
+  // Send another: an empty form again
+  document.getElementById('msgAgain').addEventListener('click',function(e){
+    e.preventDefault();f.reset();f.classList.remove('locked');[f.name,f.email,f.message].forEach(function(el){el.readOnly=false});
+    btn.classList.remove('done');btn.disabled=false;btn.textContent='Send message';document.getElementById('msgSent').hidden=true;f.message.focus();
   });
 })();
 </script>
