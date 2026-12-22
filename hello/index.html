@@ -58,7 +58,7 @@
 /* the message form. Messages are delivered by Web3Forms (a free form-to-email service) once its access key is filled in below;
    until then, Send opens the visitor's own email app with everything already written in, so nothing is lost. */
 (function(){
-  var ACCESS_KEY = ''; // from web3forms.com, made for hello@yargstudios.com (it's meant to be public)
+  var ACCESS_KEY = '4eeb353b-7cb8-46ee-b39e-77fce08d70b4'; // from web3forms.com, made for hello@yargstudios.com (it's meant to be public)
   var f=document.getElementById('msgForm'), note=document.getElementById('msgNote'), btn=f.querySelector('button');
   function bad(el,on){el.closest('.f').classList.toggle('bad',on)}
   f.addEventListener('input',function(e){if(e.target.closest('.f'))bad(e.target,false);note.textContent=''});
