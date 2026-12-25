@@ -122,6 +122,7 @@ html[data-theme="dark"] .shot{border-color:rgba(255,255,255,.08);background:#1b1
 @supports (corner-shape:squircle){ .shot{border-radius:40px} .shot.phone{border-radius:64px} }
 
 section{padding:clamp(56px,8vw,96px) 0}
+@media (max-width:600px){ section{padding:40px 0} } /* phones: less empty space between sections */
 .hero{padding-top:clamp(48px,7vw,88px)}
 /* front page: AnyItem and Say hello sit right on the page */
 .home-ai{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
