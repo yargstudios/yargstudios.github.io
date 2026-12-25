@@ -79,7 +79,7 @@ body.desk .bar{position:fixed;left:0;right:0;top:0}
 .wall span{font-family:Arial,'Helvetica Neue',Helvetica,sans-serif;font-weight:700;font-size:clamp(28px,8vw,104px);letter-spacing:-.015em;line-height:1.08;white-space:nowrap;padding-bottom:.06em;
   background:linear-gradient(180deg,#ffffff 0%,#ecebe7 50%,#b8b5ae 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
   filter:drop-shadow(0 1px 0 rgba(255,255,255,.18)) drop-shadow(0 4px 14px rgba(255,255,255,.10))}
-@media (max-width:600px){.wall{padding-top:8vh}} /* phones: the icons sit in a row along the top, the wallpaper just under the middle */
+@media (max-width:600px){.wall{padding-top:8vh}} /* phones: the icons fill the top, the wallpaper sits just under the middle */
 /* the stars: tiny, twinkling, drifting a touch with the mouse, and the odd shooting star */
 .stars{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;background:#000}
 /* day: a blue sky, drifting clouds, and now and then a plane going over (no sun: the sun is the button) */
@@ -181,6 +181,16 @@ html.back-cover::after{content:"";position:fixed;inset:0;z-index:60;background:v
   .dicon-png{width:calc(var(--p) * 1.125);height:calc(var(--p) * 1.125);margin:calc(var(--p) * -.07) calc(var(--p) * -.0625) calc(var(--p) * -.055)}
   .dicon-name{font-size:11.5px;padding:2px 5px}
 }
+/* phones turned sideways: the computer layout, scaled down to the short screen (sizes follow its height, as they would on a desktop) */
+@media (orientation:landscape) and (max-height:560px){
+  .wall{gap:3vh}
+  .wall img{width:21vh}
+  .wall span{font-size:13vh}
+  .dicon{--p:clamp(34px,9.5vh,72px);width:calc(var(--p) + 44px);gap:4px;padding:5px 3px 4px}
+  .dicon-pic{width:var(--p);height:var(--p);border-radius:calc(var(--p) * .236)}
+  .dicon-png{width:calc(var(--p) * 1.125);height:calc(var(--p) * 1.125);margin:calc(var(--p) * -.07) calc(var(--p) * -.0625) calc(var(--p) * -.055)}
+  .dicon-name{font-size:11px;padding:1px 5px}
+}
 </style>
 <script>
 /* the desktop: drag the icons anywhere, one at a time or several together (drag a box round them, or ⌘A) (they stay where you leave them, on this browser); click one to open it.
@@ -213,8 +223,9 @@ html.back-cover::after{content:"";position:fixed;inset:0;z-index:60;background:v
   // centered, and squeezed only until the icons nearly touch
   function startAt(el){var d=START[el.dataset.id];if(!d)return null;
     var ids=Object.keys(START).sort(function(a,b){return START[a].fx-START[b].fx}),iw=el.offsetWidth+10,gap=Infinity;
-    // a phone held upright: one tidy row across the top, evenly spaced, like a phone's home screen
-    if(W()<600){var n=ids.length,cell=Math.min(120,(W()-24)/n),x0=(W()-cell*n)/2;return [x0+ids.indexOf(el.dataset.id)*cell+(cell-el.offsetWidth)/2,78];}
+    // a phone held upright: the same staggered shape, spread across the screen and a little lower, above the name
+    var UP={anyitem:{cx:.185,fy:.295},mail:{cx:.51,fy:.239},privacy:{cx:.835,fy:.317}};
+    if(W()<600&&H()>W()&&UP[el.dataset.id]){var u=UP[el.dataset.id];return [u.cx*W()-el.offsetWidth/2,u.fy*H()];}
     for(var i=1;i<ids.length;i++)gap=Math.min(gap,(START[ids[i]].fx-START[ids[i-1]].fx)*W());
     if(gap>=iw)return [d.fx*W(),d.fy*H()];
     var D=1280,k=iw/(gap/W()*D),
