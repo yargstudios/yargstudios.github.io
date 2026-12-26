@@ -301,7 +301,7 @@ html.back-cover::after{content:"";position:fixed;inset:0;z-index:60;background:v
   function draw(t){x.clearRect(0,0,W,H);
     tx+=(mx-tx)*.05;ty+=(my-ty)*.05;
     for(var i=0;i<stars.length;i++){var s=stars[i],a=still?.75:.45+.55*Math.abs(Math.sin(s.p+t*.001*s.s)),
-      px=(s.x+t*.004*s.z-tx*s.z*14)%W,py=s.y-ty*s.z*14;if(px<0)px+=W;
+      px=(s.x+t*.006*s.z-tx*s.z*14)%W,py=s.y-ty*s.z*14;if(px<0)px+=W;
       x.globalAlpha=a*(.35+s.z*.65);x.fillStyle='rgb('+s.h+')';x.beginPath();x.arc(px,py,s.r,0,6.283);x.fill();}
     if(!still){
       if(!shoot&&Math.random()<.0025){var fromLeft=Math.random()<.5;shoot={x:fromLeft?Math.random()*W*.5:W*.5+Math.random()*W*.5,y:Math.random()*H*.4,vx:(fromLeft?1:-1)*(7+Math.random()*5),vy:3+Math.random()*2.5,life:1};}
