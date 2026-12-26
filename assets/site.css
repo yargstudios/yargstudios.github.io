@@ -444,3 +444,16 @@ html[data-theme="dark"] :is(.ic,.yours-art) [stroke="#1c1e24"]{stroke:#c9ccd3}
 .doc-title .ic .a{animation:var(--an);animation-delay:.3s}
 .doc-title:hover .ic .a{animation:var(--an);animation-iteration-count:infinite}
 @media (max-width:560px){ .doc-title h1{font-size:clamp(30px,9vw,38px);white-space:nowrap} .doc-title .ic{width:clamp(56px,16vw,68px)} }
+
+/* phones: the corner logo and the sun/moon button stay at the top of the page and scroll away with it, instead of floating over the words */
+@media (max-width:600px), (orientation:landscape) and (max-height:500px){ .bar{position:relative} }
+/* phones: each feature's picture sits beside its words instead of above them, so the lists are about half as long */
+@media (max-width:600px){
+  .grid{gap:20px}
+  .grid .card:has(> .ic:first-child){display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:14px;align-items:start;padding-top:16px}
+  .grid .card:has(> .ic:first-child) > .ic{grid-row:1 / span 3;width:90px;height:60px;margin:2px 0 0 -6px}
+  .grid .card:has(> .ic:first-child) > h3{margin:2px 0 4px}
+}
+/* a note for people who open the download page on a phone or tablet */
+.on-touch{display:none}
+@media (hover:none) and (pointer:coarse){ .on-touch{display:block} }
